@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#8fd3ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi mundo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<title>Mi mundo · Inicio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<style>
+  :root { --texto: #2d2a4a; --suave: #7a7696; --borde: #e7e2f3; --primario: #7c5cff; --primario-osc: #5b3fd6; --oro: #f5b82e; --oro-osc: #c98d0b; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: linear-gradient(180deg, #bfe8ff 0%, #fff1d6 100%) fixed; color: var(--texto);
+    font-family: "Fredoka", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif; font-size: 18px;
+    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 28px max(16px, env(safe-area-inset-left));
+  }
+  main { max-width: 900px; margin: 0 auto; }
+  h1 { text-align: center; color: var(--primario-osc); font-size: 2em; margin: 6px 0 4px; }
+  .saludo { text-align: center; color: var(--suave); margin: 0 0 22px; }
+  .columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  .tarjeta { background: #fff; border-radius: 26px; padding: 18px; box-shadow: 0 5px 0 var(--borde); }
+  h2 { margin: 0 0 12px; font-size: 1.25em; }
+  .tarea {
+    display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; border: 3px solid var(--borde);
+    border-radius: 20px; padding: 12px 14px; margin-bottom: 10px; background: #fcfbff;
+  }
+  .tarea:active { transform: translateY(2px); }
+  .tarea .icono { font-size: 2em; width: 52px; height: 52px; display: grid; place-items: center; background: #efeaff; border-radius: 16px; flex: none; }
+  .tarea b { display: block; }
+  .tarea span { color: var(--suave); font-size: .85em; }
+  .mundo { text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .mundo .figura { width: 100%; height: 260px; background: linear-gradient(180deg, #fdf3ff 0%, #f4e6ff 72%, #f1d9b9 72%, #e8c99f 100%); border-radius: 20px; padding: 8px; }
+  .mundo .figura svg { width: 100%; height: 100%; }
+  .saldo { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 1.3em; margin: 12px 0; }
+  .saldo svg { width: 30px; height: 30px; }
+  .btn { display: inline-block; background: var(--oro); color: #3d2c00; font-weight: 700; border-radius: 18px; padding: 14px 26px; box-shadow: 0 5px 0 var(--oro-osc); font-size: 1.1em; }
+  .mundo:active .btn { transform: translateY(3px); box-shadow: 0 2px 0 var(--oro-osc); }
+  .nota { color: var(--suave); font-size: .8em; text-align: center; margin-top: 22px; }
+  @media (max-width: 680px) { .columnas { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>🌈 Mi mundo</h1>
+  <p class="saludo" id="saludo">Haz tus tareas, gana monedas y decora tu casa.</p>
+  <div class="columnas">
+    <section class="tarjeta">
+      <h2>📚 Tareas</h2>
+      <div id="tareas"></div>
+    </section>
+    <section class="tarjeta">
+      <a class="mundo" href="juego/index.html">
+        <div class="figura" id="figura"></div>
+        <div class="saldo" id="saldo"></div>
+        <span class="btn">Entrar en Mi mundo ▶</span>
+      </a>
+    </section>
+  </div>
+  <p class="nota">Al terminar cada tarea te darán un código de premio. Cóbralo en Mi mundo con el botón «🎁 Código».</p>
+</main>
+
+<script src="comun/premios.js"></script>
+<script src="juego/avatar.js"></script>
+<script>
+  "use strict";
+  const lista = document.getElementById("tareas");
+  for (const t of Object.values(PREMIOS.TAREAS)) {
+    const a = document.createElement("a");
+    a.className = "tarea";
+    a.href = t.ruta;
+    a.innerHTML = `<span class="icono"></span><div><b></b><span></span></div>`;
+    a.querySelector(".icono").textContent = t.icono || "📝";
+    a.querySelector("b").textContent = t.nombre;
+    a.querySelector("div span").textContent = t.asignatura;
+    lista.appendChild(a);
+  }
+
+  // El personaje y las monedas se leen de la partida guardada en este dispositivo
+  let partida = null;
+  try { partida = JSON.parse(localStorage.getItem("mi-mundo-v1")); } catch (e) { partida = null; }
+  document.getElementById("figura").innerHTML = AVATAR.dibujar(partida && partida.avatar || {}, { sombra: true, etiqueta: "Tu personaje" });
+  const monedas = partida ? partida.monedas : 15;
+  document.getElementById("saldo").innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#F5B82E"/>` +
+    `<circle cx="20" cy="20" r="13.5" fill="#FFD45C" stroke="#E09E12" stroke-width="2"/></svg> <span></span>`;
+  document.querySelector("#saldo span").textContent = `${monedas} monedas`;
+  const nombre = partida && partida.avatar && partida.avatar.nombre && partida.avatar.nombre.trim();
+  if (nombre) document.getElementById("saludo").textContent = `¡Hola, ${nombre}! Haz tus tareas, gana monedas y decora tu casa.`;
+</script>
+</body>
+</html>

@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi mundo">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icono-180.png">
+<title>Persona y número de los verbos</title>
+<style>
+  :root {
+    --fondo: #fff8ec;
+    --tarjeta: #ffffff;
+    --texto: #2b2d42;
+    --suave: #6c6f85;
+    --primario: #3a86ff;
+    --primario-osc: #2667cc;
+    --acierto: #2a9d4f;
+    --acierto-fondo: #e3f7e9;
+    --fallo: #d62839;
+    --fallo-fondo: #fde4e6;
+    --elegido: #ffbe0b;
+    --borde: #e6e1d6;
+    --radio: 18px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: "Segoe UI Rounded", "Nunito", "Segoe UI", system-ui, sans-serif;
+    font-size: 20px;
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+  }
+  main { width: 100%; max-width: 720px; }
+  h1 { font-size: 1.7em; margin: 8px 0 4px; text-align: center; }
+  .subtitulo { text-align: center; color: var(--suave); margin: 0 0 20px; }
+  .tarjeta {
+    background: var(--tarjeta);
+    border-radius: var(--radio);
+    box-shadow: 0 4px 0 var(--borde);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .tarjeta h2 { font-size: 1.05em; margin: 0 0 12px; }
+  .opciones { display: flex; flex-wrap: wrap; gap: 10px; }
+  .casilla {
+    display: flex; align-items: center; gap: 8px;
+    border: 3px solid var(--borde);
+    border-radius: 14px;
+    padding: 10px 16px;
+    cursor: pointer;
+    user-select: none;
+    background: #fff;
+  }
+  .casilla:has(input:checked) { border-color: var(--primario); background: #eaf2ff; }
+  .casilla input { width: 22px; height: 22px; accent-color: var(--primario); }
+  .ejemplo { color: var(--suave); font-size: .8em; }
+  button {
+    font: inherit;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .btn-grande {
+    display: block;
+    width: 100%;
+    padding: 18px;
+    font-size: 1.2em;
+    font-weight: 700;
+    background: var(--primario);
+    color: #fff;
+    box-shadow: 0 5px 0 var(--primario-osc);
+  }
+  .btn-grande:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--primario-osc); }
+  .btn-grande:disabled { background: #b8c4d6; box-shadow: 0 5px 0 #98a3b3; cursor: not-allowed; }
+  .aviso { color: var(--fallo); text-align: center; min-height: 1.4em; margin: 8px 0 0; font-size: .9em; }
+
+  /* Juego */
+  .barra { height: 14px; background: var(--borde); border-radius: 10px; overflow: hidden; margin: 4px 0 6px; }
+  .barra > div { height: 100%; width: 0; background: var(--elegido); transition: width .3s; }
+  .marcador { display: flex; justify-content: space-between; color: var(--suave); font-size: .85em; margin-bottom: 12px; }
+  .tipo { text-align: center; font-weight: 700; color: var(--primario-osc); margin: 0 0 6px; }
+  .consigna { text-align: center; color: var(--suave); margin: 0 0 14px; font-size: .9em; }
+  .verbo { text-align: center; font-size: 2.6em; font-weight: 800; margin: 6px 0 4px; word-break: break-word; }
+  .datos { text-align: center; font-size: 1.15em; margin: 4px 0 8px; }
+  .etiqueta {
+    display: inline-block;
+    background: #f1ecff; color: #5a3fc0;
+    border-radius: 999px; padding: 3px 14px; font-size: .8em; font-weight: 700;
+  }
+  .centro { text-align: center; }
+  .grupo { margin-top: 16px; }
+  .grupo-titulo { text-align: center; color: var(--suave); font-size: .85em; margin-bottom: 8px; }
+  .botones { display: grid; gap: 10px; }
+  .botones.tres { grid-template-columns: repeat(3, 1fr); }
+  .botones.dos { grid-template-columns: repeat(2, 1fr); }
+  .resp {
+    padding: 16px 8px;
+    font-size: 1.05em;
+    font-weight: 700;
+    background: #fff;
+    color: var(--texto);
+    border: 3px solid var(--borde);
+    box-shadow: 0 4px 0 var(--borde);
+    min-height: 64px;
+  }
+  .resp:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--borde); }
+  .resp.elegido { border-color: var(--elegido); background: #fff4d1; }
+  .resp.bien { border-color: var(--acierto); background: var(--acierto-fondo); color: var(--acierto); }
+  .resp.mal { border-color: var(--fallo); background: var(--fallo-fondo); color: var(--fallo); }
+  .resp:disabled { cursor: default; }
+  .feedback {
+    margin-top: 16px; padding: 14px 16px; border-radius: 14px;
+    text-align: center; font-size: 1em; display: none;
+  }
+  .feedback.bien { display: block; background: var(--acierto-fondo); color: var(--acierto); font-weight: 700; }
+  .feedback.mal { display: block; background: var(--fallo-fondo); color: var(--texto); }
+  .feedback .pista { display: block; margin-top: 6px; font-size: .9em; color: var(--suave); }
+  #siguiente { margin-top: 14px; display: none; }
+
+  /* Final */
+  .estrellas { text-align: center; font-size: 3em; letter-spacing: 6px; margin: 4px 0; }
+  .nota { text-align: center; font-size: 2em; font-weight: 800; margin: 0; }
+  .mensaje { text-align: center; color: var(--suave); margin: 4px 0 0; }
+  .fallos { list-style: none; padding: 0; margin: 0; }
+  .fallos li { padding: 10px 0; border-bottom: 1px solid var(--borde); font-size: .9em; }
+  .fallos li:last-child { border-bottom: none; }
+  .fallos b { color: var(--acierto); }
+  .fallos s { color: var(--fallo); }
+  .oculto { display: none; }
+
+  @media (max-width: 480px) {
+    body { font-size: 18px; }
+    .verbo { font-size: 2.1em; }
+    .botones.tres { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <a href="../../index.html" style="display:inline-block;margin:0 0 8px;padding:8px 14px;border-radius:999px;background:#fff;color:#5b3fd6;font-weight:700;text-decoration:none;box-shadow:0 3px 0 #e7e2f3;font-family:inherit">🏠 Inicio</a>
+
+  <!-- INICIO -->
+  <section id="pantalla-inicio">
+    <h1>🐸 Persona y número</h1>
+    <p class="subtitulo">¿Quién hace la acción? ¡A jugar con los verbos!</p>
+
+    <div class="tarjeta">
+      <h2>1. ¿Qué tiempos quieres practicar?</h2>
+      <div class="opciones">
+        <label class="casilla"><input type="checkbox" name="tiempo" value="presente" checked> Presente <span class="ejemplo">(canto)</span></label>
+        <label class="casilla"><input type="checkbox" name="tiempo" value="pasado"> Pasado <span class="ejemplo">(canté)</span></label>
+        <label class="casilla"><input type="checkbox" name="tiempo" value="futuro"> Futuro <span class="ejemplo">(cantaré)</span></label>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h2>2. ¿Qué pruebas quieres jugar?</h2>
+      <div class="opciones">
+        <label class="casilla"><input type="checkbox" name="prueba" value="quien" checked> ¿Quién lo hace?</label>
+        <label class="casilla"><input type="checkbox" name="prueba" value="pronombre" checked> ¿Qué pronombre va?</label>
+        <label class="casilla"><input type="checkbox" name="prueba" value="forma" checked> ¿Cómo se dice?</label>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h2>3. ¿Cuántas preguntas?</h2>
+      <div class="opciones">
+        <label class="casilla"><input type="radio" name="cantidad" value="10" checked> 10</label>
+        <label class="casilla"><input type="radio" name="cantidad" value="15"> 15</label>
+        <label class="casilla"><input type="radio" name="cantidad" value="20"> 20</label>
+      </div>
+    </div>
+
+    <button class="btn-grande" id="empezar">¡Empezar! ▶</button>
+    <p class="aviso" id="aviso-inicio"></p>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="pantalla-juego" class="oculto">
+    <div class="barra"><div id="progreso"></div></div>
+    <div class="marcador">
+      <span id="contador">Pregunta 1 de 10</span>
+      <span id="aciertos">✔ 0</span>
+    </div>
+
+    <div class="tarjeta">
+      <p class="tipo" id="tipo"></p>
+      <p class="consigna" id="consigna"></p>
+      <div id="enunciado"></div>
+      <div id="respuestas"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn-grande" id="siguiente">Siguiente ➜</button>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section id="pantalla-final" class="oculto">
+    <h1>¡Juego terminado!</h1>
+    <div class="tarjeta">
+      <div class="estrellas" id="estrellas"></div>
+      <p class="nota" id="nota"></p>
+      <p class="mensaje" id="mensaje"></p>
+    </div>
+    <div id="premio"></div>
+    <div class="tarjeta" id="tarjeta-fallos">
+      <h2>Para repasar</h2>
+      <ul class="fallos" id="lista-fallos"></ul>
+    </div>
+    <button class="btn-grande" id="otra-vez">Jugar otra vez 🔄</button>
+    <p class="centro"><button class="resp" id="cambiar" style="margin-top:12px;padding:12px 20px;min-height:0">Cambiar opciones</button></p>
+  </section>
+
+</main>
+
+<script src="../../comun/premios.js"></script>
+<script>
+// ---------- Datos ----------
+// Solo verbos regulares, sin cambios de ortografía ni de raíz en estos tiempos.
+const VERBOS = [
+  "cantar", "saltar", "bailar", "nadar", "pintar", "estudiar", "dibujar", "mirar", "lavar", "cocinar", "ayudar", "saludar",
+  "comer", "beber", "correr", "aprender", "vender", "barrer",
+  "vivir", "escribir", "subir", "abrir", "compartir", "recibir"
+];
+
+const TERMINACIONES = {
+  presente: {
+    ar: ["o", "as", "a", "amos", "áis", "an"],
+    er: ["o", "es", "e", "emos", "éis", "en"],
+    ir: ["o", "es", "e", "imos", "ís", "en"]
+  },
+  pasado: {
+    ar: ["é", "aste", "ó", "amos", "asteis", "aron"],
+    er: ["í", "iste", "ió", "imos", "isteis", "ieron"],
+    ir: ["í", "iste", "ió", "imos", "isteis", "ieron"]
+  }
+};
+const FUTURO = ["é", "ás", "á", "emos", "éis", "án"];
+
+// Índice de persona: 0 yo, 1 tú, 2 él/ella, 3 nosotros, 4 vosotros, 5 ellos
+const PRONOMBRES = ["yo", "tú", "él / ella", "nosotros / nosotras", "vosotros / vosotras", "ellos / ellas"];
+const PRONOMBRES_CORTOS = ["yo", "tú", "él/ella", "nosotros/as", "vosotros/as", "ellos/ellas"];
+const PERSONA = ["1ª", "2ª", "3ª"];
+const NUMERO = ["singular", "plural"];
+
+function conjugar(infinitivo, tiempo, p) {
+  if (tiempo === "futuro") return infinitivo + FUTURO[p];
+  const raiz = infinitivo.slice(0, -2);
+  const grupo = infinitivo.slice(-2);
+  return raiz + TERMINACIONES[tiempo][grupo][p];
+}
+
+function nombrePersona(p) {
+  return PERSONA[p % 3] + " persona del " + NUMERO[p < 3 ? 0 : 1];
+}
+
+const PRUEBAS = {
+  quien: { titulo: "¿Quién lo hace?", consigna: "Elige la persona y el número del verbo." },
+  pronombre: { titulo: "¿Qué pronombre va?", consigna: "Elige el pronombre que va con este verbo." },
+  forma: { titulo: "¿Cómo se dice?", consigna: "Elige la forma correcta del verbo." }
+};
+
+// ---------- Utilidades ----------
+const $ = (id) => document.getElementById(id);
+
+function barajar(lista) {
+  const a = lista.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function mostrar(pantalla) {
+  for (const id of ["pantalla-inicio", "pantalla-juego", "pantalla-final"]) {
+    $(id).classList.toggle("oculto", id !== pantalla);
+  }
+  window.scrollTo(0, 0);
+}
+
+function crearBoton(texto, alPulsar) {
+  const b = document.createElement("button");
+  b.className = "resp";
+  b.textContent = texto;
+  b.addEventListener("click", () => alPulsar(b));
+  return b;
+}
+
+// ---------- Ajustes guardados ----------
+function leerAjustes() {
+  return {
+    tiempos: [...document.querySelectorAll('input[name="tiempo"]:checked')].map((i) => i.value),
+    pruebas: [...document.querySelectorAll('input[name="prueba"]:checked')].map((i) => i.value),
+    cantidad: Number(document.querySelector('input[name="cantidad"]:checked').value)
+  };
+}
+
+function guardarAjustes(a) {
+  try { localStorage.setItem("persona-numero-ajustes", JSON.stringify(a)); } catch (e) {}
+}
+
+function cargarAjustes() {
+  let a = null;
+  try { a = JSON.parse(localStorage.getItem("persona-numero-ajustes")); } catch (e) {}
+  if (!a) return;
+  document.querySelectorAll('input[name="tiempo"]').forEach((i) => (i.checked = a.tiempos.includes(i.value)));
+  document.querySelectorAll('input[name="prueba"]').forEach((i) => (i.checked = a.pruebas.includes(i.value)));
+  document.querySelectorAll('input[name="cantidad"]').forEach((i) => (i.checked = Number(i.value) === a.cantidad));
+}
+
+// ---------- Partida ----------
+let ajustes, preguntas, actual, aciertos, fallos, respondida;
+
+function generarPreguntas() {
+  const combinaciones = [];
+  for (const verbo of VERBOS)
+    for (const tiempo of ajustes.tiempos)
+      for (let p = 0; p < 6; p++) combinaciones.push({ verbo, tiempo, p });
+
+  // Repartir las pruebas por igual y en orden aleatorio
+  const tipos = [];
+  while (tipos.length < ajustes.cantidad) tipos.push(...barajar(ajustes.pruebas));
+
+  const elegidas = [];
+  const usadas = new Set();
+  for (const c of barajar(combinaciones)) {
+    // Evitar el mismo verbo dos veces seguidas
+    if (elegidas.length && elegidas[elegidas.length - 1].verbo === c.verbo) continue;
+    const forma = conjugar(c.verbo, c.tiempo, c.p);
+    if (usadas.has(forma)) continue;
+    usadas.add(forma);
+    elegidas.push({ ...c, forma, tipo: tipos[elegidas.length] });
+    if (elegidas.length === ajustes.cantidad) break;
+  }
+  return elegidas;
+}
+
+function empezar() {
+  ajustes = leerAjustes();
+  if (!ajustes.tiempos.length) { $("aviso-inicio").textContent = "Elige al menos un tiempo."; return; }
+  if (!ajustes.pruebas.length) { $("aviso-inicio").textContent = "Elige al menos una prueba."; return; }
+  $("aviso-inicio").textContent = "";
+  guardarAjustes(ajustes);
+
+  preguntas = generarPreguntas();
+  actual = 0;
+  aciertos = 0;
+  fallos = [];
+  mostrar("pantalla-juego");
+  pintarPregunta();
+}
+
+function pintarPregunta() {
+  const q = preguntas[actual];
+  respondida = false;
+  $("contador").textContent = `Pregunta ${actual + 1} de ${preguntas.length}`;
+  $("aciertos").textContent = `✔ ${aciertos}`;
+  $("progreso").style.width = (actual / preguntas.length) * 100 + "%";
+  $("tipo").textContent = PRUEBAS[q.tipo].titulo;
+  $("consigna").textContent = PRUEBAS[q.tipo].consigna;
+  $("feedback").className = "feedback";
+  $("feedback").innerHTML = "";
+  $("siguiente").style.display = "none";
+
+  const enunciado = $("enunciado");
+  const respuestas = $("respuestas");
+  enunciado.innerHTML = "";
+  respuestas.innerHTML = "";
+
+  if (q.tipo === "quien" || q.tipo === "pronombre") {
+    enunciado.innerHTML = `<div class="verbo">${q.forma}</div><p class="centro"><span class="etiqueta">${q.tiempo}</span></p>`;
+  } else {
+    enunciado.innerHTML =
+      `<div class="verbo">${q.verbo}</div>` +
+      `<p class="datos">${nombrePersona(q.p)}</p>` +
+      `<p class="centro"><span class="etiqueta">${q.tiempo}</span></p>`;
+  }
+
+  if (q.tipo === "quien") pintarQuien(q, respuestas);
+  if (q.tipo === "pronombre") pintarPronombre(q, respuestas);
+  if (q.tipo === "forma") pintarForma(q, respuestas);
+}
+
+function pintarQuien(q, cont) {
+  let persona = null, numero = null;
+  const gPersona = document.createElement("div");
+  gPersona.className = "grupo";
+  gPersona.innerHTML = '<div class="grupo-titulo">Persona</div>';
+  const fPersona = document.createElement("div");
+  fPersona.className = "botones tres";
+  const bPersona = PERSONA.map((t, i) => crearBoton(t + " persona", (b) => {
+    if (respondida) return;
+    persona = i;
+    bPersona.forEach((x) => x.classList.toggle("elegido", x === b));
+    comprobar();
+  }));
+  bPersona.forEach((b) => fPersona.appendChild(b));
+  gPersona.appendChild(fPersona);
+
+  const gNumero = document.createElement("div");
+  gNumero.className = "grupo";
+  gNumero.innerHTML = '<div class="grupo-titulo">Número</div>';
+  const fNumero = document.createElement("div");
+  fNumero.className = "botones dos";
+  const bNumero = NUMERO.map((t, i) => crearBoton(t[0].toUpperCase() + t.slice(1), (b) => {
+    if (respondida) return;
+    numero = i;
+    bNumero.forEach((x) => x.classList.toggle("elegido", x === b));
+    comprobar();
+  }));
+  bNumero.forEach((b) => fNumero.appendChild(b));
+  gNumero.appendChild(fNumero);
+
+  cont.append(gPersona, gNumero);
+
+  function comprobar() {
+    if (persona === null || numero === null) return;
+    const pBien = q.p % 3, nBien = q.p < 3 ? 0 : 1;
+    marcar(bPersona, persona, pBien);
+    marcar(bNumero, numero, nBien);
+    const bien = persona === pBien && numero === nBien;
+    const elegida = PERSONA[persona] + " persona del " + NUMERO[numero];
+    terminar(bien, nombrePersona(q.p), elegida, q);
+  }
+}
+
+function pintarPronombre(q, cont) {
+  const f = document.createElement("div");
+  f.className = "botones dos grupo";
+  const botones = PRONOMBRES.map((t, i) => crearBoton(t, () => {
+    if (respondida) return;
+    marcar(botones, i, q.p);
+    terminar(i === q.p, PRONOMBRES_CORTOS[q.p], PRONOMBRES_CORTOS[i], q);
+  }));
+  botones.forEach((b) => f.appendChild(b));
+  cont.appendChild(f);
+}
+
+function pintarForma(q, cont) {
+  // Distractores: el mismo verbo en otras personas o en otros tiempos
+  const candidatas = new Set();
+  for (const t of ["presente", "pasado", "futuro"])
+    for (let p = 0; p < 6; p++) candidatas.add(conjugar(q.verbo, t, p));
+  candidatas.delete(q.forma);
+  const mismoTiempo = barajar([0, 1, 2, 3, 4, 5].filter((p) => p !== q.p).map((p) => conjugar(q.verbo, q.tiempo, p)))
+    .filter((f) => f !== q.forma);
+  const otrosTiempos = barajar([...candidatas].filter((f) => !mismoTiempo.includes(f)));
+  const distractores = [...mismoTiempo.slice(0, 2), ...otrosTiempos.slice(0, 1)];
+  for (const f of mismoTiempo.slice(2)) if (distractores.length < 3 && !distractores.includes(f)) distractores.push(f);
+
+  const opciones = barajar([q.forma, ...distractores.slice(0, 3)]);
+  const f = document.createElement("div");
+  f.className = "botones dos grupo";
+  const botones = opciones.map((t, i) => crearBoton(t, () => {
+    if (respondida) return;
+    marcar(botones, i, opciones.indexOf(q.forma));
+    terminar(t === q.forma, q.forma, t, q);
+  }));
+  botones.forEach((b) => f.appendChild(b));
+  cont.appendChild(f);
+}
+
+function marcar(botones, elegido, correcto) {
+  botones.forEach((b, i) => {
+    b.disabled = true;
+    b.classList.remove("elegido");
+    if (i === correcto) b.classList.add("bien");
+    else if (i === elegido) b.classList.add("mal");
+  });
+}
+
+function pista(q) {
+  const pron = PRONOMBRES_CORTOS[q.p];
+  if (q.tipo === "forma") {
+    return `${pron} + ${q.verbo} en ${q.tiempo} → <b>${pron} ${q.forma}</b>`;
+  }
+  return `«${q.forma}» va con <b>${pron}</b>: ${nombrePersona(q.p)}.`;
+}
+
+const FELICITACIONES = ["¡Muy bien! 🎉", "¡Genial! ⭐", "¡Correcto! 👏", "¡Eso es! 🐸", "¡Fenomenal! 🌟"];
+
+function terminar(bien, correcta, elegida, q) {
+  respondida = true;
+  const fb = $("feedback");
+  if (bien) {
+    aciertos++;
+    $("aciertos").textContent = `✔ ${aciertos}`;
+    fb.className = "feedback bien";
+    fb.textContent = FELICITACIONES[Math.floor(Math.random() * FELICITACIONES.length)];
+    setTimeout(siguiente, 1300);
+  } else {
+    fallos.push({ q, elegida, correcta });
+    fb.className = "feedback mal";
+    fb.innerHTML = `¡Casi! La respuesta era <b>${correcta}</b>.<span class="pista">${pista(q)}</span>`;
+    $("siguiente").style.display = "block";
+  }
+}
+
+function siguiente() {
+  actual++;
+  if (actual < preguntas.length) pintarPregunta();
+  else pintarFinal();
+}
+
+function pintarFinal() {
+  const total = preguntas.length;
+  const porcentaje = aciertos / total;
+  const estrellas = porcentaje >= 0.9 ? 3 : porcentaje >= 0.7 ? 2 : porcentaje >= 0.5 ? 1 : 0;
+  $("estrellas").textContent = "⭐".repeat(estrellas) + "☆".repeat(3 - estrellas);
+  $("nota").textContent = `${aciertos} de ${total}`;
+  $("mensaje").textContent = [
+    "¡Sigue practicando, que tú puedes!",
+    "¡Vas bien! Repasa los fallos y vuelve a intentarlo.",
+    "¡Muy bien hecho!",
+    "¡Perfecto! ¡Lo has bordado! 🏆"
+  ][aciertos === total ? 3 : estrellas];
+
+  // Código de premio para Mi mundo: tamaño 0, 1 o 2 según sean 10, 15 o 20 preguntas
+  const premio = $("premio");
+  premio.innerHTML = "";
+  if (window.PREMIOS) {
+    const codigo = PREMIOS.crearCodigo({ tarea: 1, nivel: estrellas, tam: [10, 15, 20].indexOf(total) });
+    premio.appendChild(PREMIOS.tarjeta(codigo));
+  }
+
+  const lista = $("lista-fallos");
+  lista.innerHTML = "";
+  $("tarjeta-fallos").classList.toggle("oculto", fallos.length === 0);
+  for (const { q, elegida, correcta } of fallos) {
+    const li = document.createElement("li");
+    const pregunta = q.tipo === "forma"
+      ? `${q.verbo}, ${nombrePersona(q.p)}, ${q.tiempo}`
+      : `${q.forma} (${PRUEBAS[q.tipo].titulo.toLowerCase()})`;
+    li.innerHTML = `<div>${pregunta}</div><div>Pusiste <s>${elegida}</s> → era <b>${correcta}</b></div>`;
+    lista.appendChild(li);
+  }
+  $("progreso").style.width = "100%";
+  mostrar("pantalla-final");
+}
+
+// ---------- Arranque ----------
+cargarAjustes();
+$("empezar").addEventListener("click", empezar);
+$("siguiente").addEventListener("click", siguiente);
+$("otra-vez").addEventListener("click", empezar);
+$("cambiar").addEventListener("click", () => mostrar("pantalla-inicio"));
+</script>
+</body>
+</html>

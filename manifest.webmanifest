@@ -1,0 +1,16 @@
+{
+  "name": "Mi mundo",
+  "short_name": "Mi mundo",
+  "description": "Tareas del cole y Mi mundo: personaje y casa de muñecas.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#bfe8ff",
+  "theme_color": "#8fd3ff",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

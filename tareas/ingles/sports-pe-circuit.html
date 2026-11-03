@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi mundo">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icono-180.png">
+<title>Sports &amp; PE Spelling Circuit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Lilita+One&display=swap">
+<style>
+  /* Layout: a PE circuit. Home is a run of 13 numbered stations like lanes on a track;
+     each station opens on its own, one task per row, with a lane-style progress bar on top. */
+  :root {
+    --bg: #edf3ef;
+    --surface: #ffffff;
+    --chip: #f4f7f5;
+    --ink: #172636;
+    --muted: #5b6a74;
+    --line: #cfdad3;
+    --track: #d4473a;
+    --track-soft: #f6c9c3;
+    --track-ink: #ffffff;
+    --field: #22804f;
+    --field-soft: #dcf0e3;
+    --miss: #b9450f;
+    --miss-soft: #fbe6d9;
+    --gold: #d99a12;
+    --silver: #8f9ba6;
+    --bronze: #b06a35;
+    --display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+    --body: "Andika", "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1a14; --surface: #17241d; --chip: #1e2d25; --ink: #e6efe9; --muted: #9db0a5;
+      --line: #2e4036; --track: #ec6a5c; --track-soft: #5a2a25; --track-ink: #1a0d0b;
+      --field: #4fc486; --field-soft: #173a27; --miss: #f5945a; --miss-soft: #3d2416;
+      --gold: #e8b53a; --silver: #a9b4be; --bronze: #cf8a53;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1a14; --surface: #17241d; --chip: #1e2d25; --ink: #e6efe9; --muted: #9db0a5;
+    --line: #2e4036; --track: #ec6a5c; --track-soft: #5a2a25; --track-ink: #1a0d0b;
+    --field: #4fc486; --field-soft: #173a27; --miss: #f5945a; --miss-soft: #3d2416;
+    --gold: #e8b53a; --silver: #a9b4be; --bronze: #cf8a53;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.45; }
+  .wrap {
+    max-width: 880px; margin: 0 auto;
+    padding-block: 20px 56px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  h1, h2 { font-family: var(--display); font-weight: 400; text-wrap: balance; margin: 0; letter-spacing: .01em; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--track); outline-offset: 2px; }
+  .muted { color: var(--muted); }
+
+  /* Header + lane progress */
+  .top { display: grid; gap: 10px; margin-bottom: 22px; }
+  .eyebrow { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: var(--track); font-weight: 700; }
+  .top h1 { font-size: clamp(2rem, 7vw, 2.9rem); line-height: 1.05; }
+  .top p { margin: 0; color: var(--muted); max-width: 60ch; }
+  .lanes { display: grid; grid-template-columns: repeat(13, 1fr); gap: 4px; margin-top: 6px; }
+  .seg { height: 12px; border-radius: 6px; background: var(--line); }
+  .seg.part { background: var(--track-soft); }
+  .seg.gold { background: var(--gold); } .seg.silver { background: var(--silver); } .seg.bronze { background: var(--bronze); }
+  .lanes-label { font-size: .9rem; color: var(--muted); }
+
+  /* Home */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .card {
+    display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; text-align: left;
+    background: var(--surface); border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px;
+    cursor: pointer; min-width: 0;
+  }
+  .card:hover { border-color: var(--track); }
+  .lane {
+    grid-row: span 2; width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--track); color: var(--track-ink); font-family: var(--display); font-size: 1.6rem;
+  }
+  .card .t1 { font-weight: 700; line-height: 1.2; min-width: 0; }
+  .card .t2 { font-size: .9rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .review { margin-top: 26px; background: var(--surface); border: 2px solid var(--line); border-radius: 16px; padding: 14px 16px; display: grid; gap: 10px; }
+  .review h2 { font-size: 1.35rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: var(--miss-soft); color: var(--ink); border: 1.5px solid var(--miss); border-radius: 999px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+  .foot { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+  /* Buttons */
+  .btn {
+    font-family: var(--body); font-weight: 700; font-size: 1.05rem; padding: 10px 18px; min-height: 46px;
+    border-radius: 12px; border: 2px solid transparent; background: var(--track); color: var(--track-ink); cursor: pointer;
+  }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn.sm { font-size: .95rem; padding: 6px 12px; min-height: 40px; }
+  .btn.check { background: var(--ink); color: var(--bg); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .listen { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+  .listen svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 4px; fill: currentColor; }
+
+  /* Station */
+  .st-head { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; margin: 14px 0 8px; }
+  .st-head .lane { grid-row: span 2; width: 58px; height: 58px; font-size: 2rem; }
+  .st-head h2 { font-size: clamp(1.6rem, 5.5vw, 2.1rem); line-height: 1.1; }
+  .st-head .count { color: var(--muted); font-size: .95rem; }
+  .es { color: var(--muted); font-style: italic; margin: 6px 0 14px; max-width: 62ch; }
+  .rule, .bank { border-radius: 14px; padding: 10px 14px; margin-bottom: 10px; }
+  .rule { background: var(--track-soft); color: var(--ink); }
+  .bank { border: 2px dashed var(--track); display: flex; flex-wrap: wrap; gap: 6px 18px; font-weight: 700; font-size: 1.1rem; }
+  .note { background: var(--chip); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
+
+  .item { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .num { font-family: var(--display); color: var(--muted); font-size: 1.15rem; padding-top: 6px; }
+  .body { display: grid; gap: 8px; min-width: 0; }
+  .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 1.2rem; min-width: 0; }
+  .line.center { justify-content: center; }
+  .prompt { font-size: 1.2rem; }
+  .mark { font-weight: 700; font-family: "Segoe UI Symbol", var(--body); }
+  .mark.yes { color: var(--field); } .mark.no { color: var(--miss); }
+
+  input[type="text"] {
+    font-family: var(--body); font-size: 1.2rem; color: var(--ink); background: var(--surface);
+    border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; width: 11rem; max-width: 100%; min-width: 0;
+  }
+  input.wide { flex: 1 1 16rem; width: auto; }
+  input.ok, input:disabled.ok { border-color: var(--field); background: var(--field-soft); color: var(--ink); opacity: 1; -webkit-text-fill-color: var(--ink); }
+  input.bad { border-color: var(--miss); background: var(--miss-soft); }
+
+  .gapword { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: 1.5rem; font-weight: 700; }
+  .gapword .ch { min-width: .75em; text-align: center; }
+  .gapword .sp { width: .9em; }
+  .gapword input { width: 2.3rem; padding: 4px 0; text-align: center; font-size: 1.45rem; font-weight: 700; }
+
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt {
+    font-size: 1.15rem; padding: 8px 18px; min-height: 46px; border-radius: 999px; cursor: pointer;
+    border: 2px solid var(--line); background: var(--surface); color: var(--ink);
+  }
+  .opt.ok { border-color: var(--field); background: var(--field-soft); font-weight: 700; }
+  .opt.bad { border-color: var(--miss); background: var(--miss-soft); text-decoration: line-through; }
+  .opt:disabled { cursor: default; }
+  .blank { display: inline-block; min-width: 3.5em; border-bottom: 2px solid var(--ink); text-align: center; font-weight: 700; color: var(--field); }
+
+  .strip {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 58px; padding: 6px;
+    border: 2px dashed var(--line); border-radius: 12px;
+  }
+  .strip.ok { border-style: solid; border-color: var(--field); background: var(--field-soft); }
+  .strip.bad { border-color: var(--miss); background: var(--miss-soft); }
+  .pool { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tile, .slot {
+    min-width: 2.7rem; height: 2.7rem; padding: 0 10px; border-radius: 10px; font-weight: 700; font-size: 1.3rem;
+    border: 2px solid var(--line); background: var(--chip); color: var(--ink); cursor: pointer; box-shadow: 0 2px 0 var(--line);
+  }
+  .tile.used { visibility: hidden; }
+  .slot { background: var(--surface); box-shadow: none; }
+  .slot:disabled { cursor: default; }
+  .qmark { font-size: 1.4rem; font-weight: 700; padding: 0 4px; }
+  .hint { font-size: 1rem; padding: 0 6px; }
+
+  .fb { font-size: 1.02rem; min-height: 1.2em; }
+  .fb.good { color: var(--field); font-weight: 700; }
+  .fb.miss { color: var(--miss); }
+  .fb .sol { color: var(--ink); }
+  .fb .t, .big .t { color: var(--track); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+
+  /* Station 1 flashcards */
+  .dots { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .dot { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); font-size: .95rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .dot.ok { background: var(--field); border-color: var(--field); color: var(--surface); }
+  .dot.ok2 { background: var(--gold); border-color: var(--gold); color: var(--surface); }
+  .dot.cur { outline: 3px solid var(--track); outline-offset: 2px; }
+  .flash { background: var(--surface); border: 2px solid var(--line); border-radius: 20px; padding: 22px 16px; display: grid; gap: 14px; justify-items: center; text-align: center; }
+  .step { color: var(--muted); font-size: .95rem; }
+  .big { font-size: clamp(2.1rem, 9vw, 3.4rem); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+  .big.hidden { color: var(--line); letter-spacing: .3em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+  /* Station 7 word search */
+  .ws-wrap { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  .ws { --cell: min(2.7rem, calc((100vw - 2 * max(16px, env(safe-area-inset-left, 0px)) - 33px) / 12)); display: grid; grid-template-columns: repeat(12, var(--cell)); gap: 3px; }
+  .cell {
+    width: var(--cell); height: var(--cell); padding: 0; border-radius: 6px; border: 1.5px solid var(--line);
+    background: var(--surface); font-weight: 700; font-size: calc(var(--cell) * .5); cursor: pointer;
+  }
+  .cell.found { background: var(--field-soft); border-color: var(--field); }
+  .cell.sel { background: var(--track); border-color: var(--track); color: var(--track-ink); }
+  .cell.bad { background: var(--miss-soft); border-color: var(--miss); }
+  .wl { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 22px; font-weight: 700; font-size: 1.05rem; line-height: 1.9; }
+  .wl li.found { color: var(--muted); text-decoration: line-through; font-weight: 400; }
+
+  /* Station footer */
+  .stfoot { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+  .stfoot .score { font-weight: 700; margin-right: auto; display: flex; align-items: center; gap: 8px; }
+  .medal { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--surface); font-size: 1rem; flex: none; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+  .medal.gold { background: var(--gold); } .medal.silver { background: var(--silver); } .medal.bronze { background: var(--bronze); }
+  .done-banner { margin-top: 18px; background: var(--field-soft); border: 2px solid var(--field); border-radius: 16px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; font-weight: 700; }
+  .done-banner .medal { width: 44px; height: 44px; font-size: 1.4rem; }
+  .confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--miss-soft); border-radius: 12px; padding: 8px 12px; }
+
+  .shake { animation: shake .35s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+  @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <a href="../../index.html" style="display:inline-block;margin:0 0 8px;padding:8px 14px;border-radius:999px;background:#fff;color:#5b3fd6;font-weight:700;text-decoration:none;box-shadow:0 3px 0 #e7e2f3;font-family:inherit">🏠 Inicio</a>
+  <header class="top">
+    <span class="eyebrow">Unit 1 · Spelling circuit</span>
+    <h1>Sports &amp; PE</h1>
+    <p>13 estaciones para practicar la ortografía del examen. Cada ejercicio se corrige solo y al terminarlo ganas una medalla.</p>
+    <div class="lanes" id="lanes" aria-hidden="true"></div>
+    <div class="lanes-label" id="lanes-label"></div>
+  </header>
+  <main id="home"></main>
+  <main id="station" hidden></main>
+</div>
+
+<script src="../../comun/premios.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Data ---------- */
+  const SPORTS = { football: "play", hockey: "play", baseball: "play", badminton: "play", basketball: "play", judo: "do", gymnastics: "do" };
+  const WS_GRID = ["YNHCECGFBHEH", "YHTEARYUAOFI", "KAONEJMODCTM", "VBETUUNLMKES", "VASRWDAYIEBP", "PSYECOSTNYNF",
+                   "OEPNOLTNTNDL", "OBIRUEIWOTNO", "LATBRGCGNRCO", "GLCPTFSDLAVR", "BLHDAUETDCMV", "ACGVNEWIMKVM"];
+  const WS_WORDS = ["GYMNASTICS", "BADMINTON", "BASEBALL", "HOCKEY", "PITCH", "TRACK", "COURT", "CENTRE", "JUDO", "POOL", "TOES", "FLOOR", "LEG"];
+
+  const EX = [
+    { id: "e1", title: "Look, say, cover, write, check", sub: "Copiar de memoria",
+      es: "Mira la palabra y fíjate en las letras rojas. Dila en voz alta, tápala y escríbela de memoria.",
+      data: ["footba[ll] pi[tch]", "ru[nn]ing tra[ck]", "basketba[ll] c[ou]rt", "swi[mm]ing p[oo]l", "sports cent[re]",
+             "baseba[ll]", "badm[i]nton", "ho[ck]ey", "g[y]mnastics", "j[u]do", "t[ou]ch y[our] t[oe]s", "bend d[ow]n",
+             "sit on the fl[oo]r", "stand on [one] leg", "l[oo]k left", "look ri[gh]t"] },
+    { id: "e2", title: "Write the missing letters", sub: "Letras que faltan",
+      es: "Escribe las letras que faltan. Cada hueco es una letra.",
+      data: ["g[y]mnastics", "ho[ck]ey", "badm[i]nton", "baseba[ll]", "j[u]do", "ri[gh]t", "t[oe]s", "fl[oo]r", "bend d[ow]n",
+             "sports cent[re]", "football pi[tch]", "ru[nn]ing tra[ck]", "swi[mm]ing pool", "basketba[ll] c[ou]rt"] },
+    { id: "e3", title: "Circle the correct word", sub: "La palabra bien escrita",
+      es: "Toca la palabra que está bien escrita.",
+      data: [[["gimnastics", "gymnastics", "gymnastiks"], 1], [["hokey", "hocky", "hockey"], 2], [["centre", "centr", "sentre"], 0],
+             [["pich", "pitch", "pitsh"], 1], [["cort", "caurt", "court"], 2], [["swimming", "swiming", "swimin"], 0],
+             [["rigt", "right", "rait"], 1], [["dont", "do'nt", "don't"], 2], [["badminton", "badmington", "badminten"], 0],
+             [["tous", "toes", "tose"], 1], [["flor", "flore", "floor"], 2], [["football", "futbol", "footbal"], 0]] },
+    { id: "e4", title: "Put the letters in order", sub: "Ordena las letras",
+      es: "Toca las letras en orden para formar la palabra. Si te equivocas, toca una letra de la fila de arriba para quitarla.",
+      data: [["DUJO", "JUDO"], ["KYHOCE", "HOCKEY"], ["HCTIP", "PITCH"], ["CKTRA", "TRACK"], ["RUTOC", "COURT"], ["LOPO", "POOL"],
+             ["NERTEC", "CENTRE"], ["OSTE", "TOES"], ["ROFLO", "FLOOR"], ["GLE", "LEG"], ["FLET", "LEFT"], ["DNEB", "BEND"]] },
+    { id: "e5", title: "play or do?", sub: "play o do",
+      es: "Elige play o do.",
+      data: [["I", "football", 0], ["We", "judo", 1], ["I", "hockey", 0], ["We", "gymnastics", 1],
+             ["I", "baseball", 0], ["We", "badminton", 0], ["I", "basketball", 0], ["We don't", "gymnastics", 1]] },
+    { id: "e6", title: "Where is it?", sub: "¿Dónde se practica?",
+      es: "Escribe el lugar. Lo tienes en el recuadro: ¡copia bien cada letra!",
+      data: [["I swim in the", "swimming pool"], ["I run on the", "running track"], ["I play basketball on the", "basketball court"],
+             ["I play football on the", "football pitch"], ["I do judo at the", "sports centre"]] },
+    { id: "e7", title: "Word search", sub: "Sopa de letras",
+      es: "Busca las 13 palabras (→ y ↓). Toca la primera letra y después la última.",
+      data: WS_WORDS },
+    { id: "e8", title: "Write the sentences", sub: "Frases con ✓ y ✗",
+      es: "✓ = frase afirmativa · ✗ = frase negativa con don't. Empieza con mayúscula y acaba con punto.",
+      data: [["I / play / football", true, ["I play football."]],
+             ["I / play / hockey", false, ["I don't play hockey.", "I do not play hockey."]],
+             ["We / do / gymnastics", true, ["We do gymnastics."]],
+             ["We / do / judo", false, ["We don't do judo.", "We do not do judo."]],
+             ["I / play / badminton", false, ["I don't play badminton.", "I do not play badminton."]],
+             ["We / play / baseball", true, ["We play baseball."]]] },
+    { id: "e9", title: "Make the question and answer", sub: "Preguntas con Do you…?",
+      es: "Toca las palabras en orden para hacer la pregunta. Después elige la respuesta según el símbolo.",
+      data: [{ tiles: ["judo", "you", "do", "Do"], ans: "Do you do judo", yes: true },
+             { tiles: ["hockey", "you", "Do", "play"], ans: "Do you play hockey", yes: false },
+             { tiles: ["go", "the sports centre", "Do", "to", "you"], ans: "Do you go to the sports centre", yes: true },
+             { tiles: ["play", "you", "badminton", "Do"], ans: "Do you play badminton", yes: false }] },
+    { id: "e10", title: "don't = do not", sub: "Forma corta y larga",
+      es: "Escribe la forma corta (don't) o la larga (do not). ¡No olvides el apóstrofo!",
+      data: [["I do not play hockey.", "I", "play hockey.", "don't"], ["We do not do judo.", "We", "do judo.", "don't"],
+             ["I don't play baseball.", "I", "play baseball.", "do not"], ["No, I don't.", "No, I", ".", "do not"]] },
+    { id: "e11", title: "PE time! Complete the instructions", sub: "Órdenes de Educación Física",
+      es: "Completa las órdenes con las palabras del recuadro.",
+      data: [["Touch your", ".", "toes"], ["Bend", ".", "down"], ["Sit on the", ".", "floor"], ["Stand on one", ".", "leg"],
+             ["Look", ". ←", "left"], ["Look", ". →", "right"]] },
+    { id: "e12", title: "About you", sub: "Frases sobre ti",
+      es: "Contesta con Yes, I do. o No, I don't. Luego escribe dos frases sobre ti.",
+      data: ["Do you play football?", "Do you do gymnastics?", "Do you go to the swimming pool?"] },
+    { id: "e13", title: "Dictation", sub: "Dictado",
+      es: "Escucha y escribe. Puedes escucharlo las veces que quieras.",
+      data: [["gymnastics", "word"], ["hockey", "word"], ["badminton", "word"], ["pitch", "word"], ["court", "word"],
+             ["centre", "word"], ["floor", "word"], ["right", "word"], ["I don't play hockey.", "sentence"],
+             ["Do you go to the sports centre?", "sentence"], ["Touch your toes.", "sentence"]] }
+  ];
+  EX.forEach((d, i) => { d.n = i + 1; });
+  const total = { e1: 16, e2: 14, e3: 12, e4: 12, e5: 8, e6: 5, e7: 13, e8: 6, e9: 4, e10: 4, e11: 6, e12: 5, e13: 11 };
+  EX.forEach(d => { d.total = total[d.id]; });
+
+  /* ---------- State (this device only) ---------- */
+  const KEY = "sports-pe-circuit-v1";
+  let S = null;
+  try { const raw = localStorage.getItem(KEY); if (raw) S = JSON.parse(raw); } catch (e) { S = null; }
+  if (!S || typeof S !== "object" || !S.ex) S = { ex: {}, review: [] };
+  if (!Array.isArray(S.review)) S.review = [];
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* progress just won't persist */ } }
+  function stOf(id) {
+    const st = S.ex[id] || (S.ex[id] = {});
+    st.res = st.res || {}; st.wrong = st.wrong || {}; st.val = st.val || {}; st.found = st.found || {}; st.pos = st.pos || 0;
+    return st;
+  }
+
+  /* ---------- Helpers ---------- */
+  function h(tag, props, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === "class") e.className = v;
+      else if (k === "html") e.innerHTML = v;
+      else if (k.startsWith("on") && typeof v === "function") e.addEventListener(k.slice(2), v);
+      else if (v === true) e.setAttribute(k, "");
+      else if (v !== false && v != null) e.setAttribute(k, v);
+    }
+    for (const c of kids.flat()) {
+      if (c == null || c === false) continue;
+      e.append(c.nodeType ? c : document.createTextNode(String(c)));
+    }
+    return e;
+  }
+  const plain = s => s.replace(/[\[\]]/g, "");
+  const tricky = s => s.replace(/\[([^\]]+)\]/g, '<span class="t">$1</span>');
+  const norm = s => String(s).replace(/[’‘`´]/g, "'").replace(/\s+/g, " ").trim();
+  const lw = s => norm(s).toLowerCase().replace(/\.+$/, "").trim();
+  const strip = s => norm(s).toLowerCase().replace(/[.?!,]/g, "").replace(/\s+/g, " ").trim();
+  function lev(a, b) {
+    const m = a.length, n = b.length; const d = Array.from({ length: m + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  }
+  const CHEERS = ["¡Bien!", "¡Genial!", "¡Perfecto!", "¡Muy bien!", "¡Eso es!", "¡Golazo!"];
+  const cheer = () => CHEERS[Math.floor(Math.random() * CHEERS.length)];
+  function shake(el) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+  function setFb(el, ok, text, solution) {
+    el.className = "fb " + (ok ? "good" : "miss");
+    el.textContent = text;
+    if (solution) {
+      const sol = h("span", { class: "sol" }, " Solución: ");
+      sol.append(typeof solution === "string" ? h("b", {}, solution) : solution);
+      el.append(sol);
+    }
+  }
+  function inp(props) {
+    return h("input", Object.assign({ type: "text", autocomplete: "off", autocorrect: "off", autocapitalize: "off",
+      spellcheck: "false", enterkeyhint: "done" }, props || {}));
+  }
+
+  function compare(v, answers, mode) {
+    if (mode === "word") {
+      const a = lw(v);
+      if (answers.some(x => lw(x) === a)) return { ok: true };
+      if (answers.some(x => lw(x).replace(/'/g, "") === a.replace(/'/g, ""))) return { ok: false, msg: "Falta el apóstrofo ( ' )." };
+      return { ok: false, msg: "Revisa las letras." };
+    }
+    const n = norm(v);
+    if (answers.some(x => norm(x) === n)) return { ok: true };
+    let best = answers[0], bd = Infinity;
+    for (const x of answers) { const d = lev(strip(x), strip(n)); if (d < bd) { bd = d; best = x; } }
+    return { ok: false, msg: hint(n, best) };
+  }
+  function hint(n, t) {
+    if (strip(n) === strip(t)) {
+      const a = n.replace(/[.?!,]/g, "").replace(/\s+/g, " ").trim();
+      const b = norm(t).replace(/[.?!,]/g, "").replace(/\s+/g, " ").trim();
+      if (a !== b) return "Revisa las mayúsculas.";
+      const end = t.slice(-1);
+      if (n.slice(-1) !== end) return end === "?" ? "Una pregunta termina con ?" : "Termina la frase con un punto.";
+      return "Revisa la coma.";
+    }
+    const nw = strip(n).split(" "), tw = strip(t).split(" ");
+    for (let i = 0; i < Math.max(nw.length, tw.length); i++) {
+      if (nw[i] !== tw[i]) {
+        if (nw[i] == null) return "Te falta alguna palabra.";
+        if (tw[i] == null) return "Sobra alguna palabra.";
+        if (nw[i].replace(/'/g, "") === tw[i].replace(/'/g, "")) return `Falta el apóstrofo en «${nw[i]}».`;
+        return `Revisa la palabra «${nw[i]}».`;
+      }
+    }
+    return "Revisa la frase.";
+  }
+
+  /* ---------- Speech ---------- */
+  const canSpeak = "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance !== "undefined";
+  let voice = null;
+  function pickVoice() {
+    try {
+      const vs = speechSynthesis.getVoices();
+      voice = vs.find(v => /^en[-_]GB$/i.test(v.lang)) || vs.find(v => /^en[-_]GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+    } catch (e) { voice = null; }
+  }
+  if (canSpeak) { pickVoice(); try { speechSynthesis.addEventListener("voiceschanged", pickVoice); } catch (e) { /* older browsers */ } }
+  function speak(text, slow) {
+    if (!canSpeak) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = voice ? voice.lang : "en-GB";
+      if (voice) u.voice = voice;
+      u.rate = slow ? 0.55 : 0.85;
+      speechSynthesis.speak(u);
+    } catch (e) { /* speech unavailable */ }
+  }
+  const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+  function listenBtns(text) {
+    if (!canSpeak) return null;
+    return h("span", { class: "listen" },
+      h("button", { type: "button", class: "btn ghost sm", html: SPEAKER + "Escuchar", onclick: () => speak(text) }),
+      h("button", { type: "button", class: "btn ghost sm", onclick: () => speak(text, true) }, "Más despacio"));
+  }
+
+  /* ---------- Scoring ---------- */
+  function stats(def) {
+    const st = stOf(def.id); const vals = Object.values(st.res);
+    return { done: vals.length, total: def.total, first: vals.filter(v => v === "ok").length, complete: vals.length >= def.total };
+  }
+  function medalOf(s) {
+    if (!s.complete) return null;
+    const r = s.first / s.total;
+    return r >= 0.9 ? "gold" : r >= 0.6 ? "silver" : "bronze";
+  }
+  const MEDAL_ES = { gold: "Oro", silver: "Plata", bronze: "Bronce" };
+  const medalEl = m => h("span", { class: "medal " + m, "aria-label": "Medalla de " + MEDAL_ES[m].toLowerCase() }, "★");
+
+  /* ---------- Reward codes for Mi mundo ---------- */
+  // One code per finished station and a bonus for the whole circuit. They're kept in S.codes
+  // so the same code shows again after reloading; repeating a station doesn't give a new one.
+  const TAREA = 2, LEVEL = { bronze: 1, silver: 2, gold: 3 };
+  function codeFor(key, item, level) {
+    if (!window.PREMIOS) return null;
+    S.codes = S.codes || {};
+    if (!S.codes[key]) { S.codes[key] = PREMIOS.crearCodigo({ tarea: TAREA, item, nivel: level }); save(); }
+    return S.codes[key];
+  }
+  const stationCode = (def, m) => codeFor(def.id, def.n - 1, LEVEL[m]);
+  const allFinished = () => EX.every(def => medalOf(stats(def)));
+
+  let current = null;
+  function addReview(w) { if (!w) return; w = plain(w).toLowerCase(); if (!S.review.includes(w)) S.review.push(w); }
+  function markWrong(def, idx, word) {
+    const st = stOf(def.id); st.wrong[idx] = (st.wrong[idx] || 0) + 1; addReview(word); save(); return st.wrong[idx];
+  }
+  function markDone(def, idx, val) {
+    const st = stOf(def.id); if (st.res[idx]) return;
+    st.res[idx] = st.wrong[idx] ? "ok2" : "ok";
+    if (val != null) st.val[idx] = val;
+    save(); drawLanes();
+    if (current === def) drawFooter(def);
+  }
+
+  /* ---------- Lane progress ---------- */
+  function drawLanes() {
+    const lanes = document.getElementById("lanes"); lanes.innerHTML = "";
+    let finished = 0;
+    EX.forEach(def => {
+      const s = stats(def), m = medalOf(s);
+      if (m) finished++;
+      lanes.append(h("span", { class: "seg " + (m || (s.done ? "part" : "")) }));
+    });
+    document.getElementById("lanes-label").textContent = `Estaciones terminadas: ${finished} de ${EX.length}`;
+  }
+
+  /* ---------- Home ---------- */
+  const home = document.getElementById("home"), station = document.getElementById("station");
+  function showHome() {
+    current = null; station.hidden = true; home.hidden = false; home.innerHTML = "";
+    const grid = h("div", { class: "grid" });
+    EX.forEach(def => {
+      const s = stats(def), m = medalOf(s);
+      const status = m ? [medalEl(m), MEDAL_ES[m]] : s.done ? `${s.done} de ${s.total}` : "Sin empezar";
+      grid.append(h("button", { type: "button", class: "card", onclick: () => openStation(def) },
+        h("span", { class: "lane" }, def.n),
+        h("span", { class: "t1" }, def.title),
+        h("span", { class: "t2" }, status)));
+    });
+    home.append(grid);
+
+    const earned = EX.map(def => [def, medalOf(stats(def))]).filter(([, m]) => m);
+    if (earned.length && window.PREMIOS) {
+      const pr = h("section", { class: "review" }, h("h2", {}, "🎁 Códigos de premio"),
+        h("p", { class: "muted", style: "margin:0" }, "Cóbralos en Mi mundo. Cada código vale una vez."));
+      if (allFinished()) pr.append(PREMIOS.tarjeta(codeFor("bonus", PREMIOS.ITEM_BONUS, 3), { compacto: true, titulo: "🏆 Bonus del circuito" }));
+      earned.forEach(([def, m]) => pr.append(PREMIOS.tarjeta(stationCode(def, m), { compacto: true, titulo: `Estación ${def.n}` })));
+      home.append(pr);
+    }
+
+    const rv = h("section", { class: "review" }, h("h2", {}, "Para repasar"));
+    if (S.review.length) {
+      rv.append(h("p", { class: "muted", style: "margin:0" }, "Palabras en las que te has equivocado alguna vez." + (canSpeak ? " Tócalas para escucharlas." : "")));
+      rv.append(h("div", { class: "chips" }, S.review.map(w => h("button", { type: "button", class: "chip", onclick: () => speak(w) }, w))));
+    } else {
+      rv.append(h("p", { class: "muted", style: "margin:0" }, "Aquí aparecerán las palabras que falles, para repasarlas al final."));
+    }
+    home.append(rv);
+
+    const foot = h("div", { class: "foot" });
+    const resetBtn = h("button", { type: "button", class: "btn ghost sm" }, "Empezar de cero");
+    resetBtn.addEventListener("click", () => {
+      foot.innerHTML = "";
+      foot.append(h("div", { class: "confirm" }, "¿Borrar todo el progreso y la lista de repaso?",
+        h("button", { type: "button", class: "btn sm", onclick: () => { S = { ex: {}, review: [] }; save(); drawLanes(); showHome(); } }, "Sí, borrar"),
+        h("button", { type: "button", class: "btn ghost sm", onclick: showHome }, "Cancelar")));
+    });
+    foot.append(resetBtn, h("span", { class: "muted", style: "font-size:.9rem" }, "El progreso se guarda en este dispositivo."));
+    home.append(foot);
+  }
+
+  /* ---------- Station shell ---------- */
+  let footEl = null;
+  function openStation(def) {
+    current = def; home.hidden = true; station.hidden = false; station.innerHTML = "";
+    const count = h("span", { class: "count", id: "st-count" });
+    station.append(
+      h("button", { type: "button", class: "btn ghost sm", onclick: showHome }, "← Circuito"),
+      h("div", { class: "st-head" }, h("span", { class: "lane" }, def.n), h("h2", {}, def.title), count),
+      h("p", { class: "es" }, def.es));
+    const box = h("div", { class: "box" });
+    station.append(box);
+    RENDER[def.id](def, box);
+    footEl = h("div");
+    station.append(footEl);
+    drawFooter(def);
+    window.scrollTo(0, 0);
+  }
+  function drawFooter(def) {
+    if (!footEl) return;
+    const s = stats(def), m = medalOf(s);
+    const c = document.getElementById("st-count"); if (c) c.textContent = `${s.done} de ${s.total} hechos`;
+    footEl.innerHTML = "";
+    if (m) footEl.append(h("div", { class: "done-banner" }, medalEl(m),
+      h("span", {}, `¡Estación terminada! Medalla de ${MEDAL_ES[m].toLowerCase()}: ${s.first} de ${s.total} a la primera.`)));
+    const code = m && stationCode(def, m);
+    if (code) footEl.append(PREMIOS.tarjeta(code));
+    if (m && allFinished()) {
+      const bonus = codeFor("bonus", PREMIOS.ITEM_BONUS, 3);
+      if (bonus) footEl.append(PREMIOS.tarjeta(bonus, { titulo: "🏆 ¡Circuito completo! Código bonus" }));
+    }
+    const next = EX[EX.indexOf(def) + 1];
+    const bar = h("div", { class: "stfoot" },
+      h("span", { class: "score" }, `${s.done} / ${s.total}`),
+      h("button", { type: "button", class: "btn ghost sm", onclick: () => askRepeat(bar, def) }, "Repetir estación"),
+      next ? h("button", { type: "button", class: "btn", onclick: () => openStation(next) }, "Siguiente estación →")
+           : h("button", { type: "button", class: "btn", onclick: showHome }, "Volver al circuito"));
+    footEl.append(bar);
+  }
+  function askRepeat(bar, def) {
+    bar.innerHTML = "";
+    bar.append(h("div", { class: "confirm" }, "¿Empezar esta estación otra vez?",
+      h("button", { type: "button", class: "btn sm", onclick: () => { delete S.ex[def.id]; save(); drawLanes(); openStation(def); } }, "Sí"),
+      h("button", { type: "button", class: "btn ghost sm", onclick: () => drawFooter(def) }, "No")));
+  }
+  function focusNext(row) {
+    const all = [...station.querySelectorAll("input:not([disabled])")];
+    const nx = all.find(i => row.compareDocumentPosition(i) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (nx) nx.focus({ preventScroll: false });
+  }
+
+  /* ---------- Row builders ---------- */
+  function typeRow(def, idx, o) {
+    const st = stOf(def.id);
+    const input = inp({ id: `${def.id}-${idx}`, class: o.wide ? "wide" : "", "aria-label": o.aria || "Respuesta" });
+    const btn = h("button", { type: "button", class: "btn check" }, "Comprobar");
+    const msg = h("div", { class: "fb", "aria-live": "polite" });
+    const row = h("div", { class: "item" }, h("span", { class: "num" }, idx + 1),
+      h("div", { class: "body" }, o.top || null,
+        h("div", { class: "line" }, o.before ? h("span", { class: "prompt" }, o.before) : null, input,
+          o.after ? h("span", { class: "prompt" }, o.after) : null, btn),
+        msg));
+    function lock(v) { input.value = v; input.disabled = true; input.classList.add("ok"); btn.remove(); }
+    if (st.res[idx]) lock(st.val[idx] != null ? st.val[idx] : (o.answers ? o.answers[0] : ""));
+    function check() {
+      const v = input.value;
+      if (!v.trim()) { input.focus(); return; }
+      const r = o.validate ? o.validate(v) : compare(v, o.answers, o.mode);
+      if (r.ok) { markDone(def, idx, norm(v)); lock(norm(v)); setFb(msg, true, cheer()); focusNext(row); }
+      else {
+        const n = markWrong(def, idx, o.review);
+        input.classList.add("bad"); shake(input);
+        setFb(msg, false, r.msg || "Casi. Inténtalo otra vez.", n >= 2 && o.answers ? o.answers[0] : null);
+      }
+    }
+    btn.addEventListener("click", check);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); check(); } });
+    input.addEventListener("input", () => input.classList.remove("bad"));
+    return row;
+  }
+
+  function choiceRow(def, idx, prompt, options, correct, reviewWord, onDone) {
+    const st = stOf(def.id);
+    const msg = h("div", { class: "fb", "aria-live": "polite" });
+    const btns = options.map(o => h("button", { type: "button", class: "opt" }, o));
+    const row = h("div", { class: "item" }, h("span", { class: "num" }, idx + 1),
+      h("div", { class: "body" }, prompt ? h("div", { class: "line" }, prompt) : null, h("div", { class: "opts" }, btns), msg));
+    function lock() { btns.forEach((b, k) => { b.disabled = true; if (k === correct) b.classList.add("ok"); }); if (onDone) onDone(); }
+    if (st.res[idx]) lock();
+    btns.forEach((b, k) => b.addEventListener("click", () => {
+      if (k === correct) { markDone(def, idx); lock(); setFb(msg, true, cheer()); }
+      else { b.classList.add("bad"); b.disabled = true; shake(b); markWrong(def, idx, reviewWord); setFb(msg, false, "Esa no. Prueba otra."); }
+    }));
+    return row;
+  }
+
+  function tileRow(def, idx, tiles, answer, o) {
+    const st = stOf(def.id); const words = !!o.words;
+    const pool = h("div", { class: "pool" }), strip = h("div", { class: "strip" }), msg = h("div", { class: "fb", "aria-live": "polite" });
+    const body = h("div", { class: "body" }, o.top || null, strip, pool, msg);
+    const row = h("div", { class: "item" }, h("span", { class: "num" }, idx + 1), body);
+    const target = words ? answer.split(" ") : answer.split("");
+    let placed = [], locked = false;
+    if (words) { // multi-word tiles such as "the sports centre"
+      target.length = 0;
+      let rest = answer;
+      while (rest.length) { const t = tiles.find(x => rest === x || rest.startsWith(x + " ")); if (!t) break; target.push(t); rest = rest.slice(t.length).trim(); }
+    }
+    function solvedOrder() {
+      const used = new Set(); return target.map(t => { const k = tiles.findIndex((x, i) => x === t && !used.has(i)); used.add(k); return k; });
+    }
+    function render() {
+      pool.innerHTML = ""; strip.innerHTML = "";
+      tiles.forEach((t, k) => pool.append(h("button", { type: "button", class: "tile" + (placed.includes(k) ? " used" : ""),
+        disabled: placed.includes(k) || locked, onclick: () => { placed.push(k); render(); maybeCheck(); } }, t)));
+      if (words) {
+        placed.forEach((k, j) => strip.append(h("button", { type: "button", class: "slot", disabled: locked,
+          onclick: () => { placed.splice(j, 1); render(); } }, tiles[k])));
+        if (!placed.length) strip.append(h("span", { class: "muted hint" }, "Toca las palabras en orden"));
+        strip.append(h("span", { class: "qmark" }, "?"));
+      } else {
+        for (let j = 0; j < target.length; j++) {
+          const k = placed[j];
+          strip.append(h("button", { type: "button", class: "slot", disabled: locked || k == null, "aria-label": "Quitar letra",
+            onclick: () => { placed.splice(j, 1); render(); } }, k != null ? tiles[k] : ""));
+        }
+      }
+      if (locked) pool.hidden = true;
+    }
+    function maybeCheck() {
+      if (placed.length !== tiles.length) return;
+      const got = placed.map(k => tiles[k]).join(words ? " " : "");
+      if (got === answer) {
+        locked = true; strip.classList.add("ok"); render();
+        if (o.onSolved) o.onSolved(body, msg, false); else { markDone(def, idx); setFb(msg, true, cheer()); }
+      } else {
+        const n = markWrong(def, idx, words ? null : answer);
+        strip.classList.add("bad"); shake(strip);
+        setFb(msg, false, words ? "Ese orden no es correcto. Prueba otra vez." : "No es esa palabra. Prueba otra vez.",
+          n >= 2 ? (words ? answer + "?" : answer.toLowerCase()) : null);
+        setTimeout(() => { placed = []; strip.classList.remove("bad"); render(); }, 900);
+      }
+    }
+    if (st.res[idx]) {
+      placed = solvedOrder(); locked = true; strip.classList.add("ok");
+      render(); if (o.onSolved) o.onSolved(body, msg, true);
+    } else render();
+    return row;
+  }
+
+  /* ---------- Stations ---------- */
+  const RENDER = {
+    e1(def, box) {
+      const st = stOf(def.id), words = def.data;
+      const dots = h("div", { class: "dots" }), card = h("div", { class: "flash" });
+      box.append(dots, card);
+      let mode = st.res[st.pos] ? "done" : "look", note = "";
+      const nextPending = () => { for (let k = 1; k <= words.length; k++) { const j = (st.pos + k) % words.length; if (!st.res[j]) return j; } return null; };
+      function drawDots() {
+        dots.innerHTML = "";
+        words.forEach((w, i) => dots.append(h("button", { type: "button", class: "dot " + (st.res[i] || "") + (i === st.pos ? " cur" : ""),
+          "aria-label": `Palabra ${i + 1}`, onclick: () => { st.pos = i; mode = "look"; note = ""; save(); draw(); } }, i + 1)));
+      }
+      function draw() {
+        drawDots(); card.innerHTML = "";
+        const i = st.pos, w = words[i], p = plain(w);
+        const step = h("div", { class: "step" }, `Palabra ${i + 1} de ${words.length}`);
+        if (mode === "look") {
+          card.append(step, h("div", { class: "big", html: tricky(w) }), listenBtns(p),
+            note ? h("div", { class: "fb miss" }, note) : null,
+            h("div", { class: "actions" }, h("button", { type: "button", class: "btn", onclick: () => { mode = "write"; draw(); } }, "Tapar y escribir")));
+        } else if (mode === "write") {
+          const input = inp({ id: "e1-input", class: "wide", "aria-label": "Escribe la palabra" });
+          const go = () => {
+            if (!input.value.trim()) { input.focus(); return; }
+            if (lw(input.value) === lw(p)) { markDone(def, i); mode = "done"; note = ""; }
+            else { markWrong(def, i, p); mode = "look"; note = "Casi. Mírala otra vez, fíjate en las letras rojas y vuelve a intentarlo."; }
+            draw();
+          };
+          input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+          card.append(step, h("div", { class: "big hidden", "aria-hidden": "true" }, "? ? ?"), listenBtns(p),
+            h("div", { class: "line center", style: "width:100%" }, input, h("button", { type: "button", class: "btn check", onclick: go }, "Comprobar")));
+          setTimeout(() => input.focus(), 30);
+        } else {
+          const nx = nextPending();
+          card.append(step, h("div", { class: "big", html: tricky(w) }), h("div", { class: "fb good" }, cheer()),
+            h("div", { class: "actions" }, nx != null
+              ? h("button", { type: "button", class: "btn", onclick: () => { st.pos = nx; mode = "look"; save(); draw(); } }, "Siguiente palabra →")
+              : h("span", { class: "muted" }, "¡Has hecho todas las palabras!")));
+        }
+      }
+      draw();
+    },
+
+    e2(def, box) {
+      def.data.forEach((w, idx) => {
+        const st = stOf(def.id);
+        const word = h("div", { class: "gapword" }), inputs = [], expected = [];
+        const re = /\[([^\]]+)\]|([^\[]+)/g; let m;
+        while ((m = re.exec(w))) {
+          if (m[1]) for (const ch of m[1]) {
+            const x = inp({ class: "gap", maxlength: "1", "aria-label": "Letra que falta", id: `e2-${idx}-${inputs.length}` });
+            inputs.push(x); expected.push(ch); word.append(x);
+          } else for (const ch of m[2]) word.append(ch === " " ? h("span", { class: "sp" }) : h("span", { class: "ch" }, ch));
+        }
+        const btn = h("button", { type: "button", class: "btn check" }, "Comprobar");
+        const msg = h("div", { class: "fb", "aria-live": "polite" });
+        const row = h("div", { class: "item" }, h("span", { class: "num" }, idx + 1),
+          h("div", { class: "body" }, h("div", { class: "line" }, word, btn), msg));
+        const lock = () => { inputs.forEach((x, k) => { x.value = expected[k]; x.disabled = true; x.classList.add("ok"); }); btn.remove(); };
+        if (st.res[idx]) lock();
+        function check() {
+          if (inputs.some(x => !x.value.trim())) { setFb(msg, false, "Rellena todos los huecos."); return; }
+          let ok = true;
+          inputs.forEach((x, k) => { const good = x.value.toLowerCase() === expected[k]; x.classList.toggle("bad", !good); if (!good) ok = false; });
+          if (ok) { markDone(def, idx); lock(); setFb(msg, true, cheer()); }
+          else {
+            const n = markWrong(def, idx, plain(w)); shake(word);
+            setFb(msg, false, "Las letras en rojo no están bien.", n >= 2 ? h("b", { html: tricky(w) }) : null);
+          }
+        }
+        inputs.forEach((x, k) => {
+          x.addEventListener("input", () => { x.classList.remove("bad"); x.value = x.value.slice(-1); if (x.value && inputs[k + 1]) inputs[k + 1].focus(); });
+          x.addEventListener("keydown", e => {
+            if (e.key === "Backspace" && !x.value && inputs[k - 1]) inputs[k - 1].focus();
+            if (e.key === "Enter") { e.preventDefault(); check(); }
+          });
+        });
+        btn.addEventListener("click", check);
+        box.append(row);
+      });
+    },
+
+    e3(def, box) {
+      def.data.forEach(([opts, c], idx) => box.append(choiceRow(def, idx, null, opts, c, opts[c])));
+    },
+
+    e4(def, box) {
+      def.data.forEach(([scr, ans], idx) => box.append(tileRow(def, idx, scr.split(""), ans, {})));
+    },
+
+    e5(def, box) {
+      box.append(h("div", { class: "rule" }, "Recuerda: ", h("b", {}, "play"), " football, ", h("b", {}, "play"), " hockey… pero ",
+        h("b", {}, "do"), " judo y ", h("b", {}, "do"), " gymnastics."));
+      def.data.forEach(([subj, obj, c], idx) => {
+        const blank = h("span", { class: "blank" }, " ");
+        const prompt = h("span", { class: "prompt" }, subj + " ", blank, " " + obj + ".");
+        box.append(choiceRow(def, idx, prompt, ["play", "do"], c, null, () => { blank.textContent = c ? "do" : "play"; }));
+      });
+    },
+
+    e6(def, box) {
+      box.append(h("div", { class: "bank" }, def.data.map(d => h("span", {}, d[1]))));
+      def.data.forEach(([pre, ans], idx) => box.append(typeRow(def, idx, { before: pre, after: ".", answers: [ans], mode: "word", review: ans, aria: "Lugar" })));
+    },
+
+    e7(def, box) {
+      const st = stOf(def.id), G = WS_GRID, cells = [];
+      const grid = h("div", { class: "ws", role: "grid", "aria-label": "Sopa de letras" });
+      const list = h("ul", { class: "wl" }, WS_WORDS.map(w => h("li", { "data-w": w }, w)));
+      const msg = h("div", { class: "fb", "aria-live": "polite", style: "margin-top:10px" });
+      let start = null;
+      for (let r = 0; r < 12; r++) {
+        cells.push([]);
+        for (let c = 0; c < 12; c++) {
+          const b = h("button", { type: "button", class: "cell", "aria-label": `${G[r][c]}, fila ${r + 1}, columna ${c + 1}`, onclick: () => tap(r, c) }, G[r][c]);
+          cells[r].push(b); grid.append(b);
+        }
+      }
+      function paint() {
+        cells.flat().forEach(b => b.classList.remove("found"));
+        Object.values(st.found).forEach(cs => cs.forEach(([r, c]) => cells[r][c].classList.add("found")));
+        list.querySelectorAll("li").forEach(li => li.classList.toggle("found", !!st.found[li.dataset.w]));
+      }
+      function flashBad(cs) { cs.forEach(([r, c]) => cells[r][c].classList.add("bad")); setTimeout(() => cs.forEach(([r, c]) => cells[r][c].classList.remove("bad")), 700); }
+      function tap(r, c) {
+        if (!start) { start = [r, c]; cells[r][c].classList.add("sel"); return; }
+        const [r0, c0] = start; cells[r0][c0].classList.remove("sel"); start = null;
+        if (r0 === r && c0 === c) return;
+        if (r0 !== r && c0 !== c) { flashBad([[r0, c0], [r, c]]); setFb(msg, false, "Las palabras van en línea recta: → o ↓."); return; }
+        const cs = [];
+        const dr = Math.sign(r - r0), dc = Math.sign(c - c0);
+        for (let i = 0, rr = r0, cc = c0; i <= Math.max(Math.abs(r - r0), Math.abs(c - c0)); i++, rr += dr, cc += dc) cs.push([rr, cc]);
+        const s = cs.map(([a, b]) => G[a][b]).join(""), rev = [...s].reverse().join("");
+        const w = WS_WORDS.find(x => !st.found[x] && (x === s || x === rev));
+        if (w) { st.found[w] = cs; markDone(def, WS_WORDS.indexOf(w)); paint(); setFb(msg, true, `${cheer()} Has encontrado ${w}.`); }
+        else { flashBad(cs); setFb(msg, false, "Ahí no hay ninguna palabra de la lista. Toca la primera y la última letra."); }
+      }
+      box.append(h("div", { class: "ws-wrap" }, grid, list), msg);
+      paint();
+    },
+
+    e8(def, box) {
+      def.data.forEach(([pr, yes, answers], idx) => box.append(typeRow(def, idx, {
+        top: h("div", { class: "line" }, h("span", { class: "prompt" }, pr), h("span", { class: "mark " + (yes ? "yes" : "no") }, yes ? "✓" : "✗")),
+        answers, mode: "sentence", wide: true, aria: "Escribe la frase" })));
+    },
+
+    e9(def, box) {
+      def.data.forEach((q, idx) => {
+        const st = stOf(def.id); const correct = q.yes ? 0 : 1;
+        const top = h("div", { class: "line" }, h("span", { class: "muted", style: "font-size:1rem" }, "Respuesta:"),
+          h("span", { class: "mark " + (q.yes ? "yes" : "no") }, q.yes ? "✓" : "✗"));
+        box.append(tileRow(def, idx, q.tiles, q.ans, { words: true, top, onSolved: (body, msg, already) => {
+          const btns = ["Yes, I do.", "No, I don't."].map(t => h("button", { type: "button", class: "opt" }, t));
+          const lock = () => btns.forEach((b, k) => { b.disabled = true; if (k === correct) b.classList.add("ok"); });
+          body.insertBefore(h("div", { class: "opts" }, btns), msg);
+          if (st.res[idx]) { lock(); return; }
+          if (!already) setFb(msg, true, "¡Bien! Ahora elige la respuesta.");
+          btns.forEach((b, k) => b.addEventListener("click", () => {
+            if (k === correct) { markDone(def, idx); lock(); setFb(msg, true, cheer()); }
+            else { b.classList.add("bad"); b.disabled = true; shake(b); markWrong(def, idx, null); setFb(msg, false, "Mira el símbolo: ✓ es Yes, ✗ es No."); }
+          }));
+        } }));
+      });
+    },
+
+    e10(def, box) {
+      def.data.forEach(([src, pre, post, ans], idx) => box.append(typeRow(def, idx, {
+        top: h("div", { class: "line" }, h("span", { class: "prompt muted" }, src + " →")),
+        before: pre, after: post, answers: [ans], mode: "word", review: ans, aria: ans === "don't" ? "Forma corta" : "Forma larga" })));
+    },
+
+    e11(def, box) {
+      box.append(h("div", { class: "bank" }, def.data.map(d => h("span", {}, d[2]))));
+      def.data.forEach(([pre, post, ans], idx) => box.append(typeRow(def, idx, { before: pre, after: post, answers: [ans], mode: "word", review: ans })));
+    },
+
+    e12(def, box) {
+      const valYN = v => {
+        const n = norm(v).replace(/\.$/, ""), l = n.toLowerCase();
+        if (n === "Yes, I do" || n === "No, I don't") return { ok: true };
+        if (l === "yes, i do" || l === "no, i don't") return { ok: false, msg: "Revisa las mayúsculas: Yes, No e I van en mayúscula." };
+        if (l === "yes i do" || l === "no i don't") return { ok: false, msg: "Falta la coma después de Yes o No." };
+        if (/^no,? i dont$/.test(l)) return { ok: false, msg: "Falta el apóstrofo: don't." };
+        return { ok: false, msg: "Contesta Yes, I do. o No, I don't." };
+      };
+      const valFree = neg => v => {
+        const n = norm(v);
+        if (!/^I\b/.test(n)) return { ok: false, msg: "Empieza la frase con I (en mayúscula)." };
+        if (neg && /^I (dont|do'nt)\b/i.test(n)) return { ok: false, msg: "Falta el apóstrofo: don't." };
+        if (!n.endsWith(".")) return { ok: false, msg: "Termina la frase con un punto." };
+        const m = n.slice(0, -1).match(neg ? /^I (?:don't|do not) (play|do) ([A-Za-z ]+)$/ : /^I (play|do) ([A-Za-z ]+)$/);
+        if (!m) return { ok: false, msg: neg ? "Escribe: I don't play … o I don't do …" : "Escribe: I play … o I do …" };
+        const verb = m[1], obj = m[2].trim().toLowerCase(), need = SPORTS[obj];
+        if (!need) {
+          const near = Object.keys(SPORTS).find(k => lev(k, obj) <= 2);
+          return { ok: false, msg: near ? `Revisa cómo se escribe «${m[2].trim()}».` : "Usa un deporte de la unidad: football, hockey, baseball, badminton, basketball, judo o gymnastics." };
+        }
+        if (need !== verb) return { ok: false, msg: `Con ${obj} se usa ${need}.` };
+        return { ok: true };
+      };
+      def.data.forEach((q, idx) => box.append(typeRow(def, idx, {
+        top: h("div", { class: "line" }, h("span", { class: "prompt" }, q)), validate: valYN, wide: true, aria: "Tu respuesta" })));
+      box.append(typeRow(def, 3, { top: h("div", { class: "line" }, h("span", { class: "prompt muted" }, "Algo que haces: I play … / I do …")),
+        validate: valFree(false), wide: true, aria: "Frase afirmativa sobre ti" }));
+      box.append(typeRow(def, 4, { top: h("div", { class: "line" }, h("span", { class: "prompt muted" }, "Algo que no haces: I don't …")),
+        validate: valFree(true), wide: true, aria: "Frase negativa sobre ti" }));
+    },
+
+    e13(def, box) {
+      if (!canSpeak) box.append(h("div", { class: "note" }, "Este dispositivo no puede leer en voz alta. Pide a mamá o papá que te lo dicte: tienen el botón «Ver» en cada línea."));
+      def.data.forEach(([t, mode], idx) => {
+        const secret = h("span", { class: "prompt", hidden: true }, t);
+        const peek = h("button", { type: "button", class: "btn ghost sm", onclick: () => { secret.hidden = !secret.hidden; peek.textContent = secret.hidden ? "Ver (mamá/papá)" : "Ocultar"; } }, "Ver (mamá/papá)");
+        box.append(typeRow(def, idx, {
+          top: h("div", { class: "line" }, listenBtns(t), peek, secret),
+          answers: [t], mode, wide: mode === "sentence", review: mode === "word" ? t : null, aria: "Escribe lo que oyes" }));
+      });
+    }
+  };
+
+  drawLanes();
+  showHome();
+})();
+</script>
+</body>
+</html>
