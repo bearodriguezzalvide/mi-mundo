@@ -23,7 +23,9 @@
     1: { id: "lengua-persona-numero", nombre: "Persona y número", asignatura: "Lengua", tipo: "practica", icono: "🐸",
          ruta: "tareas/lengua/persona-y-numero.html" },
     2: { id: "ingles-sports-circuit", nombre: "Sports & PE Spelling Circuit", asignatura: "Inglés", tipo: "circuito", ejercicios: 13, icono: "🏃",
-         ruta: "tareas/ingles/sports-pe-circuit.html" }
+         ruta: "tareas/ingles/sports-pe-circuit.html" },
+    3: { id: "cono-unit3-plants", nombre: "How do plants live? (Unit 3)", asignatura: "Cono", tipo: "practica", icono: "🌱",
+         ruta: "tareas/cono/science-notebook-unit3.html" }
   };
 
   const ITEM_BONUS = 15;          // en los circuitos: premio por completarlo entero
