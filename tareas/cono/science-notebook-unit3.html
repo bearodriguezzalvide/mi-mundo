@@ -1,0 +1,1436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi mundo">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icono-180.png">
+<title>Science Notebook · Unit 3</title>
+<style>
+  :root {
+    --fondo: #f4f9ee;
+    --tarjeta: #ffffff;
+    --texto: #2b2d42;
+    --suave: #6c6f85;
+    --primario: #4c9a2a;
+    --primario-osc: #3a7a1f;
+    --acierto: #2a9d4f;
+    --acierto-fondo: #e3f7e9;
+    --fallo: #d62839;
+    --fallo-fondo: #fde4e6;
+    --elegido: #ffbe0b;
+    --borde: #e0e8d6;
+    --es: #b5541c;
+    --radio: 18px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: "Segoe UI Rounded", "Nunito", "Segoe UI", system-ui, sans-serif;
+    font-size: 20px;
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+  }
+  main { width: 100%; max-width: 720px; }
+  h1 { font-size: 1.6em; margin: 8px 0 4px; text-align: center; }
+  .subtitulo { text-align: center; color: var(--suave); margin: 0 0 18px; }
+  .tarjeta {
+    background: var(--tarjeta);
+    border-radius: var(--radio);
+    box-shadow: 0 4px 0 var(--borde);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .tarjeta h2 { font-size: 1.05em; margin: 0 0 12px; }
+  .opciones { display: flex; flex-wrap: wrap; gap: 10px; }
+  .casilla {
+    display: flex; align-items: center; gap: 8px;
+    border: 3px solid var(--borde);
+    border-radius: 14px;
+    padding: 10px 16px;
+    cursor: pointer;
+    user-select: none;
+    background: #fff;
+  }
+  .casilla:has(input:checked) { border-color: var(--primario); background: #edf7e6; }
+  .casilla input { width: 22px; height: 22px; accent-color: var(--primario); flex: none; }
+  button { font: inherit; border: none; border-radius: 16px; cursor: pointer; touch-action: manipulation; }
+  .btn-grande {
+    display: block; width: 100%; padding: 18px;
+    font-size: 1.2em; font-weight: 700;
+    background: var(--primario); color: #fff;
+    box-shadow: 0 5px 0 var(--primario-osc);
+  }
+  .btn-grande:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--primario-osc); }
+  .btn-grande:disabled { background: #b8c4d6; box-shadow: 0 5px 0 #98a3b3; cursor: not-allowed; transform: none; }
+  .btn-suave {
+    background: #fff; color: var(--primario-osc); font-weight: 700;
+    padding: 10px 16px; box-shadow: 0 3px 0 var(--borde); font-size: .9em; white-space: nowrap;
+  }
+  .aviso { color: var(--fallo); text-align: center; min-height: 1.4em; margin: 8px 0 0; font-size: .9em; }
+  .barra-top { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 8px; }
+  #ayuda { padding: 8px 14px; border-radius: 999px; }
+  body.ayuda #ayuda { background: #fff1e6; color: var(--es); box-shadow: 0 3px 0 #f3d2bb; }
+  .cabecera { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .cabecera h1 { margin: 0; font-size: 1.3em; text-align: center; }
+
+  /* Ayuda en español: solo se ve con el botón 🇪🇸 activado */
+  .es { display: none; color: var(--es); font-size: .78em; font-weight: 600; font-style: italic; }
+  body.ayuda .es { display: block; }
+  .es:empty { display: none !important; }
+
+  /* Menú */
+  .menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .tema {
+    text-align: left; background: var(--tarjeta); color: var(--texto);
+    padding: 18px; box-shadow: 0 4px 0 var(--borde); border: 3px solid transparent;
+  }
+  .tema:hover { border-color: var(--primario); }
+  .tema:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--borde); }
+  .tema .icono { font-size: 2.2em; display: block; }
+  .tema b { display: block; font-size: 1.05em; margin: 6px 0 2px; }
+  .tema span.desc { color: var(--suave); font-size: .8em; display: block; }
+  .tema.ancho { grid-column: 1 / -1; }
+  .bandera { font-size: .8em; margin-left: 4px; }
+
+  /* Juego */
+  .barra { height: 14px; background: var(--borde); border-radius: 10px; overflow: hidden; margin: 4px 0 6px; }
+  .barra > div { height: 100%; width: 0; background: var(--elegido); transition: width .3s; }
+  .marcador { display: flex; justify-content: space-between; align-items: center; color: var(--suave); font-size: .85em; margin-bottom: 12px; }
+  .tipo { text-align: center; font-weight: 700; color: var(--primario-osc); margin: 0; }
+  .consigna { text-align: center; color: var(--suave); margin: 4px 0 14px; font-size: .9em; }
+  .consigna.multi { color: #8a4b00; font-weight: 700; }
+  .centro { text-align: center; }
+  .emoji { text-align: center; font-size: 3.6em; line-height: 1.15; }
+  .animal { text-align: center; font-size: 2.2em; font-weight: 800; margin: 2px 0; }
+  .frase { text-align: center; font-size: 1.3em; font-weight: 700; margin: 8px 0 4px; line-height: 1.45; }
+  .hueco { display: inline-block; min-width: 3em; border-bottom: 4px solid var(--elegido); }
+  .botones { display: grid; gap: 10px; margin-top: 16px; }
+  .botones.uno { grid-template-columns: 1fr; }
+  .botones.dos { grid-template-columns: repeat(2, 1fr); }
+  .botones.tres { grid-template-columns: repeat(3, 1fr); }
+  .resp {
+    padding: 14px 10px; font-size: 1.02em; font-weight: 700;
+    background: #fff; color: var(--texto);
+    border: 3px solid var(--borde); box-shadow: 0 4px 0 var(--borde);
+    min-height: 64px; position: relative;
+  }
+  .botones.uno .resp { text-align: left; padding: 14px 16px; }
+  .resp:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--borde); }
+  .resp.elegido { border-color: var(--elegido); background: #fff4d1; }
+  .resp.bien { border-color: var(--acierto); background: var(--acierto-fondo); color: var(--acierto); }
+  .resp.mal { border-color: var(--fallo); background: var(--fallo-fondo); color: var(--fallo); }
+  .resp:disabled { cursor: default; }
+  .resp .es { margin-top: 2px; }
+  .num {
+    position: absolute; top: -10px; left: -10px; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--elegido); color: var(--texto); font-size: .8em;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .feedback { margin-top: 16px; padding: 14px 16px; border-radius: 14px; text-align: center; display: none; }
+  .feedback.bien { display: block; background: var(--acierto-fondo); color: var(--acierto); }
+  .feedback.mal { display: block; background: var(--fallo-fondo); color: var(--texto); }
+  .feedback .titular { font-weight: 800; }
+  .feedback .porque { display: block; margin-top: 6px; font-size: .92em; color: var(--texto); font-weight: 600; }
+  .feedback ol { text-align: left; margin: 8px 0 0; padding-left: 1.4em; font-size: .9em; }
+  #comprobar, #siguiente { margin-top: 14px; display: none; }
+  .feedback .btn-suave { margin-top: 8px; }
+  .voz-grande { font-size: 1.25em; padding: 16px 28px; }
+
+  /* Deletrear */
+  .huecos { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px 0 4px; }
+  .huecos .letra {
+    width: 1.7em; height: 1.9em; border-bottom: 4px solid var(--elegido);
+    font-size: 1.5em; font-weight: 800; text-align: center; line-height: 1.9em;
+  }
+  .huecos .prefijo { font-size: 1.3em; font-weight: 700; color: var(--suave); align-self: flex-end; margin-right: 8px; padding-bottom: 4px; }
+  .huecos.bien .letra { border-color: var(--acierto); color: var(--acierto); }
+  .huecos.mal .letra { border-color: var(--fallo); color: var(--fallo); }
+  .fichas { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+  .ficha { width: 58px; min-height: 58px; padding: 0; font-size: 1.4em; }
+  .ficha:disabled { opacity: .3; }
+
+  /* Final */
+  .estrellas { text-align: center; font-size: 3em; letter-spacing: 6px; margin: 4px 0; }
+  .nota-final { text-align: center; font-size: 2em; font-weight: 800; margin: 0; }
+  .mensaje { text-align: center; color: var(--suave); margin: 4px 0 0; }
+  .fallos { list-style: none; padding: 0; margin: 0; }
+  .fallos li { padding: 10px 0; border-bottom: 1px solid var(--borde); font-size: .9em; }
+  .fallos li:last-child { border-bottom: none; }
+  .fallos ol { margin: 4px 0 0; padding-left: 1.4em; }
+  .fallos ol li { border: none; padding: 1px 0; }
+  .fallos b { color: var(--acierto); }
+  .fallos s { color: var(--fallo); }
+  .acciones { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+  .oculto { display: none !important; }
+
+  /* Glosario */
+  .glosario { width: 100%; border-collapse: collapse; font-size: .92em; }
+  .glosario td { padding: 7px 4px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+  .glosario td:first-child { font-weight: 700; width: 48%; }
+  .glosario td:last-child { color: var(--es); }
+
+  @media (max-width: 480px) {
+    body { font-size: 18px; }
+    .menu { grid-template-columns: 1fr; }
+    .botones.tres { grid-template-columns: 1fr; }
+    .animal { font-size: 1.8em; }
+    .cabecera h1 { font-size: 1.05em; }
+    .cabecera > span { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="barra-top">
+    <a href="../../index.html" style="margin-right:auto;display:inline-block;padding:8px 14px;border-radius:999px;background:#fff;color:#5b3fd6;font-weight:700;text-decoration:none;box-shadow:0 3px 0 #e7e2f3;font-family:inherit">🏠 Inicio</a>
+    <button class="btn-suave" id="ayuda" title="Ver la traducción al español">🇪🇸 Help: off</button>
+  </div>
+
+  <!-- MENÚ -->
+  <section id="pantalla-menu">
+    <h1>🔬 Science Notebook</h1>
+    <p class="subtitulo">Unit 3 · How do plants live?<span class="es">Tema 3 · ¿Cómo viven las plantas?</span></p>
+    <div class="menu" id="menu"></div>
+  </section>
+
+  <!-- OPCIONES DEL PUNTO -->
+  <section id="pantalla-inicio" class="oculto">
+    <div class="cabecera">
+      <button class="btn-suave" id="volver-menu">← Menu</button>
+      <h1 id="titulo-tema"></h1>
+      <span style="width:70px"></span>
+    </div>
+    <p class="subtitulo" id="desc-tema"></p>
+    <div class="tarjeta oculto" id="tarjeta-puntos">
+      <h2 id="txt-puntos"></h2>
+      <div class="opciones" id="opciones-puntos"></div>
+    </div>
+    <div class="tarjeta" id="tarjeta-pruebas">
+      <h2 id="txt-pruebas"></h2>
+      <div class="opciones" id="opciones-pruebas"></div>
+    </div>
+    <div class="tarjeta">
+      <h2 id="txt-cantidad"></h2>
+      <div class="opciones">
+        <label class="casilla"><input type="radio" name="cantidad" value="10" checked> 10</label>
+        <label class="casilla"><input type="radio" name="cantidad" value="15"> 15</label>
+        <label class="casilla"><input type="radio" name="cantidad" value="20"> 20</label>
+      </div>
+    </div>
+    <button class="btn-grande" id="empezar"></button>
+    <p class="aviso" id="aviso-inicio"></p>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="pantalla-juego" class="oculto">
+    <div class="barra"><div id="progreso"></div></div>
+    <div class="marcador">
+      <span id="contador"></span>
+      <span id="aciertos">✔ 0</span>
+      <button class="btn-suave" id="salir" style="padding:4px 12px">✕</button>
+    </div>
+    <div class="tarjeta">
+      <p class="tipo" id="tipo"></p>
+      <p class="consigna" id="consigna"></p>
+      <div id="enunciado"></div>
+      <div id="respuestas"></div>
+      <button class="btn-grande" id="comprobar">Check ✔</button>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn-grande" id="siguiente"></button>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section id="pantalla-final" class="oculto">
+    <h1 id="txt-terminado"></h1>
+    <div class="tarjeta">
+      <div class="estrellas" id="estrellas"></div>
+      <p class="nota-final" id="nota"></p>
+      <p class="mensaje" id="mensaje"></p>
+    </div>
+    <div id="premio"></div>
+    <div class="tarjeta" id="tarjeta-fallos">
+      <h2 id="txt-repasar"></h2>
+      <ul class="fallos" id="lista-fallos"></ul>
+    </div>
+    <button class="btn-grande" id="otra-vez"></button>
+    <div class="acciones">
+      <button class="btn-suave" id="cambiar"></button>
+      <button class="btn-suave" id="al-menu"></button>
+    </div>
+  </section>
+
+  <!-- GLOSARIO -->
+  <section id="pantalla-glosario" class="oculto">
+    <div class="cabecera">
+      <button class="btn-suave" id="glosario-volver">← Menu</button>
+      <h1>📖 Glossary</h1>
+      <span style="width:70px"></span>
+    </div>
+    <p class="subtitulo">Key words in English and Spanish</p>
+    <div id="glosario"></div>
+  </section>
+</main>
+
+<script src="../../comun/premios.js"></script>
+<script>
+"use strict";
+// =====================================================================
+// CONTENIDO
+// Puntos en inglés (3.1 y 3.5): [pregunta, traducción, [[correcta, es], [mal, es], ...], explicación, explicación es]
+// Puntos en español (3.2, 3.3 y 3.4): [pregunta, [correcta, mal, mal...], explicación]
+// La primera respuesta es siempre la correcta; el juego las baraja.
+// Seres para clasificar: [emoji, nombre, nombre es, categoría, explicación, explicación es]
+// =====================================================================
+const enEspanol = (lista) => lista.map(([p, r, porque]) => [p, "", r.map((x) => [x, ""]), porque, ""]);
+const seresEnEspanol = (lista) => lista.map(([emoji, nombre, cat, porque]) => [emoji, nombre, "", cat, porque, ""]);
+
+// ---------- 3.1 Characteristics of plants (inglés) ----------
+const PARTES = [
+  ["Which part absorbs water and nutrients and holds the plant in the ground?", "¿Qué parte absorbe el agua y los nutrientes y sujeta la planta al suelo?",
+    [["the roots", "las raíces"], ["the leaves", "las hojas"], ["the flowers", "las flores"]],
+    "The roots absorb water and nutrients and hold the plant in the ground.", "Las raíces absorben el agua y los nutrientes y sujetan la planta al suelo."],
+  ["Which part is the main body of the plant and carries water and nutrients?", "¿Qué parte es el cuerpo principal de la planta y lleva el agua y los nutrientes?",
+    [["the stem", "el tallo"], ["the roots", "las raíces"], ["the fruit", "el fruto"]],
+    "The stem is the main body of the plant. It carries water and nutrients.", "El tallo es el cuerpo principal de la planta. Lleva el agua y los nutrientes."],
+  ["Which part absorbs sunlight and carbon dioxide?", "¿Qué parte absorbe la luz del sol y el dióxido de carbono?",
+    [["the leaves", "las hojas"], ["the roots", "las raíces"], ["the stem", "el tallo"]],
+    "The leaves absorb sunlight and carbon dioxide.", "Las hojas absorben la luz del sol y el dióxido de carbono."],
+  ["The leaves release ___.", "Las hojas expulsan ___.",
+    [["oxygen", "oxígeno"], ["water", "agua"], ["seeds", "semillas"]],
+    "The leaves release oxygen. We need oxygen to breathe!", "Las hojas expulsan oxígeno. ¡Lo necesitamos para respirar!"],
+  ["Which parts contain the reproductive organs?", "¿Qué partes tienen los órganos reproductores?",
+    [["the flowers and the fruit", "las flores y el fruto"], ["the roots and the stem", "las raíces y el tallo"], ["the leaves", "las hojas"]],
+    "The flowers and the fruit contain the reproductive organs.", "Las flores y el fruto tienen los órganos reproductores."],
+  ["Plants, like animals, are ___.", "Las plantas, como los animales, son ___.",
+    [["living things", "seres vivos"], ["non-living things", "seres inertes"], ["rocks", "rocas"]],
+    "Plants are born, grow, reproduce and die: they are living things.", "Las plantas nacen, crecen, se reproducen y mueren: son seres vivos."],
+  ["Where are the roots?", "¿Dónde están las raíces?",
+    [["under the ground", "bajo tierra"], ["on the flowers", "en las flores"], ["at the top of the stem", "en lo alto del tallo"]],
+    "Roots grow under the ground.", "Las raíces crecen bajo tierra."],
+  ["Do all plants have flowers and fruit?", "¿Todas las plantas tienen flores y frutos?",
+    [["No. Some plants reproduce in different ways", "No. Algunas se reproducen de otras formas"], ["Yes, all plants do", "Sí, todas"], ["No plant has flowers", "Ninguna planta tiene flores"]],
+    "Fruits and flowers can look very different, and some plants do not produce them.", "Las flores y los frutos son muy distintos, y algunas plantas no los tienen."],
+  ["Plants can have different types of ___ and stems.", "Las plantas pueden tener distintos tipos de ___ y de tallos.",
+    [["leaves", "hojas"], ["legs", "patas"], ["wings", "alas"]],
+    "Leaves can be big, small, long, round, with points…", "Las hojas pueden ser grandes, pequeñas, largas, redondas, con picos…"],
+  ["The stem of a tree is called the ___.", "El tallo de un árbol se llama ___.",
+    [["trunk", "tronco"], ["root", "raíz"], ["petal", "pétalo"]],
+    "Trees have a thick, hard stem: the trunk.", "Los árboles tienen un tallo grueso y duro: el tronco."],
+  ["🍅 The tomato is the ___ of the tomato plant.", "🍅 El tomate es el ___ de la tomatera.",
+    [["fruit", "fruto"], ["root", "raíz"], ["stem", "tallo"]],
+    "The tomato is a fruit: it has seeds inside.", "El tomate es un fruto: tiene semillas dentro."],
+  ["🥕 When we eat a carrot, we eat its ___.", "🥕 Cuando comemos una zanahoria, comemos su ___.",
+    [["root", "raíz"], ["flower", "flor"], ["fruit", "fruto"]],
+    "The carrot is a big root that grows under the ground.", "La zanahoria es una raíz grande que crece bajo tierra."],
+  ["🥬 When we eat lettuce, we eat its ___.", "🥬 Cuando comemos lechuga, comemos sus ___.",
+    [["leaves", "hojas"], ["roots", "raíces"], ["seeds", "semillas"]],
+    "Lettuce is made of leaves.", "La lechuga son hojas."]
+];
+
+const TIPOS = { tree: ["Tree", "Árbol"], bush: ["Bush", "Arbusto"], grass: ["Grass", "Hierba"] };
+const PLANTAS_TIPO = [
+  ["🍊", "orange tree", "el naranjo", "tree", "The orange tree has a tall, thick stem: a trunk.", "El naranjo tiene un tallo alto y grueso: un tronco."],
+  ["🌳", "oak tree", "el roble", "tree", "Oak trees have a big trunk.", "El roble tiene un tronco grande."],
+  ["🌲", "pine tree", "el pino", "tree", "Pine trees have a tall trunk.", "El pino tiene un tronco alto."],
+  ["🌴", "palm tree", "la palmera", "tree", "Palm trees have one tall trunk.", "La palmera tiene un tronco alto."],
+  ["🍎", "apple tree", "el manzano", "tree", "Apple trees have a trunk.", "El manzano tiene tronco."],
+  ["🫒", "olive tree", "el olivo", "tree", "Olive trees have a thick trunk.", "El olivo tiene un tronco grueso."],
+  ["🌸", "cherry tree", "el cerezo", "tree", "Cherry trees have a trunk.", "El cerezo tiene tronco."],
+  ["🌹", "rose bush", "el rosal", "bush", "Rose bushes have short, thin, woody stems.", "El rosal tiene tallos cortos, finos y leñosos."],
+  ["🌿", "rosemary", "el romero", "bush", "Rosemary is a bush: short, thin stems near the ground.", "El romero es un arbusto: tallos cortos y finos cerca del suelo."],
+  ["🪻", "heather", "el brezo", "bush", "Heather is a bush with short, thin stems.", "El brezo es un arbusto de tallos cortos y finos."],
+  ["🫐", "blueberry bush", "el arándano", "bush", "Blueberries grow on a bush.", "Los arándanos crecen en un arbusto."],
+  ["☘️", "clover", "el trébol", "grass", "Clover has a soft, flexible stem.", "El trébol tiene un tallo blando y flexible."],
+  ["🌼", "dandelion", "el diente de león", "grass", "Dandelions have a soft, flexible stem.", "El diente de león tiene un tallo blando y flexible."],
+  ["🌾", "wheat", "el trigo", "grass", "Wheat has a thin, flexible stem.", "El trigo tiene un tallo fino y flexible."],
+  ["🌷", "tulip", "el tulipán", "grass", "Tulips have a soft, green, flexible stem.", "El tulipán tiene un tallo verde, blando y flexible."],
+  ["🍓", "strawberry plant", "la planta de la fresa", "grass", "Strawberry plants are small, with soft, flexible stems.", "La planta de la fresa es pequeña, de tallos blandos y flexibles."]
+];
+
+const HOJAS = { dec: ["Deciduous", "De hoja caduca"], ever: ["Evergreen", "De hoja perenne"] };
+const ARBOLES_HOJA = [
+  ["🌳", "oak tree", "el roble", "dec", "Oak trees lose their leaves in autumn.", "El roble pierde las hojas en otoño."],
+  ["🍁", "maple tree", "el arce", "dec", "Maple leaves turn red and fall in autumn.", "Las hojas del arce se ponen rojas y caen en otoño."],
+  ["🍎", "apple tree", "el manzano", "dec", "Apple trees lose their leaves in autumn.", "El manzano pierde las hojas en otoño."],
+  ["🌸", "cherry tree", "el cerezo", "dec", "Cherry trees lose their leaves in autumn.", "El cerezo pierde las hojas en otoño."],
+  ["🌰", "chestnut tree", "el castaño", "dec", "Chestnut trees lose their leaves in autumn.", "El castaño pierde las hojas en otoño."],
+  ["🌳", "poplar", "el chopo", "dec", "Poplars lose their leaves in autumn.", "El chopo pierde las hojas en otoño."],
+  ["🌲", "pine tree", "el pino", "ever", "Pine trees keep their leaves (needles) all year.", "El pino tiene hojas (acículas) todo el año."],
+  ["🎄", "fir tree", "el abeto", "ever", "Fir trees are green all year.", "El abeto está verde todo el año."],
+  ["🍊", "orange tree", "el naranjo", "ever", "Orange trees keep their leaves in autumn.", "El naranjo no pierde las hojas en otoño."],
+  ["🍋", "lemon tree", "el limonero", "ever", "Lemon trees are green all year.", "El limonero está verde todo el año."],
+  ["🫒", "olive tree", "el olivo", "ever", "Olive trees keep their leaves all year.", "El olivo tiene hojas todo el año."],
+  ["🌴", "palm tree", "la palmera", "ever", "Palm trees are green all year.", "La palmera está verde todo el año."]
+];
+
+const THINK_CARACT = [
+  ["In autumn, a tree loses all its leaves. What type of tree is it?", "En otoño, un árbol pierde todas sus hojas. ¿Qué tipo de árbol es?",
+    [["deciduous", "de hoja caduca"], ["evergreen", "de hoja perenne"], ["a bush", "un arbusto"]],
+    "Deciduous trees lose their leaves in autumn.", "Los árboles de hoja caduca pierden las hojas en otoño."],
+  ["A pine tree is still green in winter. Why?", "El pino sigue verde en invierno. ¿Por qué?",
+    [["It is evergreen: it doesn't lose its leaves", "Es de hoja perenne: no pierde las hojas"], ["Somebody paints it green", "Alguien lo pinta de verde"], ["It has new flowers", "Le salen flores nuevas"]],
+    "Evergreen trees don't lose their leaves in autumn.", "Los árboles de hoja perenne no pierden las hojas en otoño."],
+  ["What do trees, bushes and grass have in common?", "¿Qué tienen en común los árboles, los arbustos y las hierbas?",
+    [["They are all plants", "Todos son plantas"], ["They all have a trunk", "Todos tienen tronco"], ["They all lose their leaves", "Todos pierden las hojas"]],
+    "They are different types of plants, classified by their stem.", "Son tipos de plantas distintos: se clasifican por su tallo."],
+  ["What is the difference between a tree and a bush?", "¿Qué diferencia hay entre un árbol y un arbusto?",
+    [["A tree has a tall trunk; a bush has short, thin stems", "El árbol tiene un tronco alto; el arbusto, tallos cortos y finos"], ["A bush is always bigger", "El arbusto siempre es más grande"], ["A tree has no leaves", "El árbol no tiene hojas"]],
+    "Trees have one trunk. Bushes have short, thin stems.", "El árbol tiene un tronco. El arbusto tiene tallos cortos y finos."],
+  ["Why can you bend grass but not a tree?", "¿Por qué puedes doblar la hierba pero no un árbol?",
+    [["Grass has a flexible stem", "La hierba tiene el tallo flexible"], ["Grass has no roots", "La hierba no tiene raíces"], ["Trees are made of stone", "Los árboles son de piedra"]],
+    "The stem of grass is soft and flexible. A trunk is hard wood.", "El tallo de la hierba es blando y flexible. El tronco es de madera dura."],
+  ["Why are plants important for us?", "¿Por qué las plantas son importantes para nosotros?",
+    [["They release the oxygen we breathe", "Expulsan el oxígeno que respiramos"], ["They make noise", "Hacen ruido"], ["They can walk", "Pueden andar"]],
+    "Leaves release oxygen, and people and animals need it to breathe.", "Las hojas expulsan oxígeno, y las personas y los animales lo necesitan para respirar."],
+  ["Why do plants need roots?", "¿Para qué necesitan raíces las plantas?",
+    [["To take in water and stay in the ground", "Para tomar agua y quedarse sujetas al suelo"], ["To see", "Para ver"], ["To make flowers", "Para hacer flores"]],
+    "Roots absorb water and nutrients and hold the plant in the ground.", "Las raíces absorben el agua y los nutrientes y sujetan la planta."],
+  ["If a plant has no flowers, can it reproduce?", "Si una planta no tiene flores, ¿se puede reproducir?",
+    [["Yes, in different ways", "Sí, de otras formas"], ["No, never", "No, nunca"], ["Only in winter", "Solo en invierno"]],
+    "Some plants reproduce without flowers or fruit.", "Algunas plantas se reproducen sin flores ni frutos."]
+];
+
+// ---------- 3.2 Nutrición (español) ----------
+const FUNCIONES = enEspanol([
+  ["¿Qué parte fija la planta al suelo y absorbe el agua y las sales minerales?", ["la raíz", "el tallo", "la hoja", "la flor"],
+    "La raíz fija la planta al suelo y absorbe el agua y las sales minerales."],
+  ["¿Qué parte sujeta la planta y transporta el agua y otras sustancias?", ["el tallo", "la raíz", "la flor", "la hoja"],
+    "El tallo sujeta la planta y lleva el agua y otras sustancias de la raíz a las hojas."],
+  ["¿En qué parte fabrica la planta su alimento?", ["en las hojas", "en la raíz", "en la flor"],
+    "Las hojas fabrican el alimento de la planta."],
+  ["Las hojas sirven para fabricar el alimento y para ___.", ["respirar", "andar", "dormir"],
+    "Las hojas fabrican el alimento de la planta y le sirven para respirar."],
+  ["¿Qué parte es el órgano reproductor de la planta?", ["la flor", "la raíz", "el tallo", "la hoja"],
+    "La flor es el órgano reproductor: de ella salen los frutos y las semillas."],
+  ["¿Para qué sirve la raíz?", ["Para fijar la planta y absorber agua y sales minerales", "Para fabricar el alimento", "Para atraer a los insectos"],
+    "La raíz fija la planta al suelo y absorbe el agua y las sales minerales."],
+  ["¿Para qué sirve el tallo?", ["Para sujetar la planta y transportar sustancias", "Para absorber el agua del suelo", "Para fabricar semillas"],
+    "El tallo sujeta la planta y transporta el agua y otras sustancias."],
+  ["¿Para qué sirven las hojas?", ["Para fabricar el alimento y respirar", "Para fijar la planta al suelo", "Para reproducirse"],
+    "En las hojas la planta fabrica su alimento y respira."],
+  ["¿Para qué sirve la flor?", ["Para reproducirse", "Para absorber agua", "Para sujetar la planta"],
+    "La flor es el órgano reproductor de la planta."],
+  ["Para vivir, las plantas necesitan agua, sales minerales, aire y ___.", ["luz del sol", "oscuridad", "ruido"],
+    "Sin luz del sol, las plantas no pueden fabricar su alimento."]
+]);
+
+const TOMA_PRODUCE = { toma: ["La planta lo toma", ""], produce: ["La planta lo produce", ""] };
+const SUSTANCIAS = seresEnEspanol([
+  ["💧", "agua", "toma", "La raíz toma el agua del suelo."],
+  ["🪨", "sales minerales", "toma", "La raíz toma las sales minerales del suelo."],
+  ["☀️", "luz del sol", "toma", "Las hojas captan la luz del sol."],
+  ["💨", "dióxido de carbono", "toma", "Las hojas toman el dióxido de carbono del aire."],
+  ["🫧", "oxígeno", "produce", "En la fotosíntesis, las hojas expulsan oxígeno."],
+  ["🍯", "savia elaborada", "produce", "Las hojas fabrican la savia elaborada: el alimento de la planta."]
+]);
+
+const FOTOSINTESIS = enEspanol([
+  ["El agua y las sales minerales entran por ___.", ["la raíz", "las hojas", "la flor"],
+    "La raíz absorbe el agua y las sales minerales del suelo."],
+  ["El agua y las sales minerales forman la ___.", ["savia bruta", "savia elaborada", "fotosíntesis"],
+    "Agua + sales minerales = savia bruta."],
+  ["La savia bruta sube por el ___ hasta las hojas.", ["tallo", "fruto", "pétalo"],
+    "El tallo es como una tubería que lleva la savia bruta hasta las hojas."],
+  ["Las hojas toman del aire el ___.", ["dióxido de carbono", "polen", "azúcar"],
+    "Las hojas toman el dióxido de carbono del aire."],
+  ["Con la luz del sol, las hojas transforman la savia bruta en ___.", ["savia elaborada", "polen", "raíces"],
+    "La savia bruta se convierte en savia elaborada, el alimento de la planta."],
+  ["La savia elaborada es ___ de la planta.", ["el alimento", "la semilla", "la raíz"],
+    "La savia elaborada lleva el alimento a toda la planta."],
+  ["En la fotosíntesis, las hojas expulsan ___.", ["oxígeno", "savia bruta", "sales minerales"],
+    "Las plantas expulsan el oxígeno que respiramos las personas y los animales."],
+  ["Las plantas fabrican su propio alimento. ¿Cómo se llama este proceso?", ["fotosíntesis", "polinización", "germinación"],
+    "La fotosíntesis ocurre en las hojas y necesita la luz del sol."],
+  ["¿Para qué necesitan las hojas la luz del sol?", ["Para fabricar el alimento", "Para dormir", "Para calentar la raíz"],
+    "Sin luz no hay fotosíntesis, y sin fotosíntesis la planta no tiene alimento."],
+  ["¿Qué papel tiene el tallo en la fotosíntesis?", ["Lleva la savia bruta a las hojas", "Fabrica el oxígeno", "Atrapa la luz del sol"],
+    "El tallo transporta la savia bruta desde la raíz hasta las hojas."]
+]);
+
+// Ordenar: [título, [pasos en orden]]
+const CAMINOS = [
+  ["El camino del agua", ["El agua y las sales minerales entran por la raíz.", "Juntas forman la savia bruta.", "La savia bruta sube por el tallo.", "La savia bruta llega a las hojas."]],
+  ["La fotosíntesis", ["La raíz absorbe agua y sales minerales.", "La savia bruta sube por el tallo hasta las hojas.", "Las hojas captan la luz del sol y el dióxido de carbono.", "Se forma la savia elaborada y las hojas expulsan oxígeno."]],
+  ["El alimento de la planta", ["Las hojas fabrican la savia elaborada.", "La savia elaborada se reparte por toda la planta.", "La planta tiene alimento y crece."]]
+];
+
+const PIENSA_NUTRICION = enEspanol([
+  ["Dejamos una planta varios días dentro de un armario oscuro. ¿Qué le pasará?", ["Se pondrá amarilla y débil", "Crecerá más rápido", "No le pasará nada"],
+    "Sin luz no hay fotosíntesis y la planta no puede fabricar su alimento."],
+  ["¿Por qué regamos la tierra y no las flores?", ["Porque la raíz absorbe el agua", "Porque a las flores no les gusta el agua", "Para limpiar la tierra"],
+    "La raíz toma el agua del suelo y el tallo la sube hasta las hojas."],
+  ["¿Por qué ponemos las plantas de casa cerca de la ventana?", ["Para que reciban luz", "Para que vean la calle", "Para que no les dé el aire"],
+    "Las plantas necesitan luz para fabricar su alimento."],
+  ["Las plantas no comen como los animales. ¿Cómo consiguen su alimento?", ["Lo fabrican en sus hojas", "Comen tierra", "Se lo dan las personas"],
+    "Con agua, sales minerales, dióxido de carbono y luz, las hojas fabrican su alimento."],
+  ["¿Por qué decimos que las plantas nos ayudan a respirar?", ["Porque expulsan oxígeno", "Porque dan sombra", "Porque huelen bien"],
+    "En la fotosíntesis, las hojas expulsan el oxígeno que necesitamos."],
+  ["Cortamos una flor y no la ponemos en agua. ¿Qué pasa?", ["Se seca, porque ya no le llega agua", "Crece más", "Le salen raíces nuevas"],
+    "Sin raíz ni agua, el tallo ya no puede llevar agua a la flor y se marchita."],
+  ["¿Por qué muchas hojas son anchas y planas?", ["Para captar mucha luz del sol", "Para que no se las coman", "Para pesar menos"],
+    "Cuanta más luz captan las hojas, más alimento puede fabricar la planta."],
+  ["¿Qué necesita una planta para hacer la fotosíntesis?", ["Agua, sales minerales, luz y dióxido de carbono", "Solo agua", "Oxígeno y oscuridad"],
+    "Con todo eso, las hojas fabrican la savia elaborada y expulsan oxígeno."]
+]);
+
+// ---------- 3.3 Reproducción (español) ----------
+const FLOR = enEspanol([
+  ["¿Cuál es la parte femenina de la flor?", ["el pistilo", "el estambre", "el pétalo"],
+    "El pistilo es la parte femenina. Tiene estigma, estilo y ovario."],
+  ["¿Cuál es la parte masculina de la flor?", ["el estambre", "el pistilo", "el sépalo"],
+    "El estambre es la parte masculina. Tiene antera y filamento."],
+  ["El pistilo está formado por el estigma, el estilo y el ___.", ["ovario", "filamento", "sépalo"],
+    "Pistilo = estigma + estilo + ovario."],
+  ["El estambre está formado por la antera y el ___.", ["filamento", "estilo", "ovario"],
+    "Estambre = antera + filamento."],
+  ["¿Qué parte del estambre fabrica el polen?", ["la antera", "el filamento", "el estigma"],
+    "La antera fabrica el polen."],
+  ["El filamento es un tubito largo que sujeta la ___.", ["antera", "raíz", "semilla"],
+    "El filamento sostiene la antera, que fabrica el polen."],
+  ["¿Qué parte del pistilo atrapa el polen?", ["el estigma", "el ovario", "la antera"],
+    "El estigma está arriba del pistilo y atrapa el polen."],
+  ["El polen baja por el ___ hasta el ovario.", ["estilo", "tallo", "pétalo"],
+    "El estilo es el tubo que une el estigma con el ovario."],
+  ["¿En qué parte de la flor se forma la semilla?", ["en el ovario", "en el pétalo", "en la antera"],
+    "En el ovario se forma la semilla."],
+  ["¿Para qué sirven los pétalos de colores?", ["Para atraer a los insectos", "Para fabricar polen", "Para absorber agua"],
+    "Los pétalos atraen a los polinizadores, como las abejas y las mariposas."],
+  ["¿Qué partes protegen la flor cuando todavía está cerrada?", ["los sépalos", "los estambres", "las raíces"],
+    "Los sépalos son lo primero que se forma y protegen el resto de la flor."]
+]);
+
+const PROCESO = enEspanol([
+  ["Cuando el polen viaja de una flor a otra, se llama ___.", ["polinización", "fecundación", "germinación"],
+    "Polinización: el polen va de una flor a otra."],
+  ["¿Quién lleva el polen de una flor a otra?", ["Los insectos y el viento", "Las raíces", "Las piedras"],
+    "Las abejas, las mariposas, otros insectos y el viento llevan el polen."],
+  ["El polen llega al ovario y se forma una semilla. ¿Cómo se llama?", ["fecundación", "polinización", "germinación"],
+    "Fecundación: el polen llega al ovario y se forma la semilla."],
+  ["Después de la fecundación, en muchas plantas la flor se convierte en ___.", ["fruto", "raíz", "hoja"],
+    "La flor se transforma en un fruto con las semillas dentro."],
+  ["Dentro del fruto están las ___.", ["semillas", "raíces", "antenas"],
+    "El fruto protege las semillas."],
+  ["Cuando una semilla empieza a crecer y sale una plantita, se llama ___.", ["germinación", "polinización", "fecundación"],
+    "Germinación: la semilla empieza a crecer."],
+  ["¿Todas las plantas tienen flores?", ["No: algunas, como los helechos y los musgos, no tienen", "Sí, todas", "Solo los árboles"],
+    "Los helechos y los musgos se reproducen sin flores ni semillas."],
+  ["¿Qué pasaría si una flor no tuviera estambres?", ["No fabricaría polen", "No tendría color", "No tendría raíz"],
+    "El polen se fabrica en la antera, que forma parte del estambre."]
+]);
+
+const VIAJES = { viento: ["El viento 🌬️", ""], animales: ["Los animales 🐿️", ""], agua: ["El agua 🌊", ""] };
+const SEMILLAS = seresEnEspanol([
+  ["🌼", "diente de león", "viento", "Sus semillas tienen pelillos, como paracaídas, y el viento se las lleva."],
+  ["🍁", "arce", "viento", "Sus semillas tienen alas y caen girando como un helicóptero."],
+  ["🌳", "chopo", "viento", "Sus semillas tienen una pelusa blanca, como de algodón, que vuela con el viento."],
+  ["🌿", "cardo", "viento", "Sus semillas tienen pelillos y vuelan con el viento."],
+  ["🍓", "fresa", "animales", "Los animales se comen las fresas y dejan las semillas en otro sitio."],
+  ["🍒", "cereza", "animales", "Los pájaros comen cerezas y dejan caer el hueso lejos del árbol."],
+  ["🌰", "bellota", "animales", "Las ardillas entierran bellotas para el invierno y algunas se les olvidan."],
+  ["🫐", "mora", "animales", "Los pájaros comen moras y llevan sus semillas lejos."],
+  ["🌱", "cadillo", "animales", "Sus frutos tienen ganchitos que se pegan al pelo de los animales."],
+  ["🥥", "coco", "agua", "El coco flota y el mar lo lleva hasta otras playas."],
+  ["🪷", "nenúfar", "agua", "Sus semillas flotan y el agua las lleva."]
+]);
+
+const PIENSA_REPRO = enEspanol([
+  ["¿Por qué muchas flores tienen colores vivos y huelen bien?", ["Para atraer a los insectos que llevan el polen", "Para que las personas las corten", "Para asustar a los pájaros"],
+    "Los insectos van a las flores a por néctar y, de paso, llevan el polen."],
+  ["¿Por qué las abejas son tan importantes para las plantas?", ["Llevan el polen de una flor a otra", "Les dan agua", "Se comen las hojas secas"],
+    "Sin polinización no hay semillas ni frutos."],
+  ["Si en un campo no hubiera insectos, ¿qué pasaría?", ["Muchas flores no se polinizarían y habría menos frutos", "Habría más frutos", "No cambiaría nada"],
+    "Muchas plantas necesitan a los insectos para la polinización."],
+  ["¿Por qué muchos frutos son dulces y de colores?", ["Para que los animales se los coman y lleven las semillas lejos", "Para que no se los coma nadie", "Para que floten"],
+    "Los animales comen el fruto y dejan las semillas en otro lugar."],
+  ["¿Por qué es bueno que las semillas viajen lejos de su planta?", ["Así tienen sitio, luz y agua para crecer", "Porque la planta no las quiere", "Para que se pierdan"],
+    "Si todas cayeran debajo de la planta, no tendrían sitio ni luz."],
+  ["Al abrir una manzana encuentras unas pepitas. ¿Qué son?", ["Las semillas", "Las raíces", "El polen"],
+    "Si plantas una pepita, puede crecer un manzano nuevo."]
+]);
+
+// ---------- 3.4 Cómo se relacionan las plantas (español) ----------
+const RELACION = enEspanol([
+  ["Las plantas no pueden ir de un sitio a otro, pero sí pueden ___.", ["moverse", "correr", "volar"],
+    "Las plantas se mueven despacio: giran, se abren, se cierran y crecen hacia lo que necesitan."],
+  ["¿Hacia dónde crecen los tallos?", ["Hacia la luz", "Hacia abajo", "Hacia la oscuridad"],
+    "Los tallos crecen buscando la luz del sol."],
+  ["¿Hacia dónde crecen las raíces?", ["Hacia abajo, buscando agua", "Hacia el sol", "Hacia el cielo"],
+    "Las raíces crecen hacia abajo y hacia donde hay agua."],
+  ["Las plantas jóvenes de girasol giran durante el día para seguir al ___.", ["sol", "viento", "agua"],
+    "Por eso se llaman girasoles."],
+  ["Algunas flores, como el tulipán, se abren de día y se ___ por la noche.", ["cierran", "comen", "caen"],
+    "Las flores reaccionan a la luz: se abren con el sol y se cierran sin él."],
+  ["Si tocas las hojas de la mimosa púdica, ¿qué pasa?", ["Se cierran", "Cambian de color", "Se caen al suelo"],
+    "Es su forma de reaccionar al contacto y protegerse."],
+  ["¿A qué reaccionan las plantas?", ["A la luz, al agua y al contacto", "A la música", "A su nombre"],
+    "Las plantas notan lo que pasa a su alrededor y responden, aunque muy despacio."],
+  ["¿Cómo se defiende el rosal de los animales que quieren comérselo?", ["Con espinas", "Escondiéndose", "Huyendo"],
+    "Las espinas hacen daño a los animales que intentan comérselo."],
+  ["¿Por qué pica la ortiga cuando la tocas?", ["Tiene pelillos que pican", "Tiene dientes", "Está muy caliente"],
+    "Los pelillos de la ortiga sueltan una sustancia que pica."],
+  ["Algunas plantas tienen muy mal sabor. ¿Para qué?", ["Para que los animales no se las coman", "Para atraer a los insectos", "Para crecer más rápido"],
+    "Es otra forma de defenderse."],
+  ["¿Cómo ayudan los animales a las plantas?", ["Llevan su polen y sus semillas", "Les dan luz", "Les fabrican el alimento"],
+    "Los insectos llevan el polen y muchos animales llevan las semillas lejos."],
+  ["¿Cómo ayudan las plantas a los animales?", ["Les dan alimento, refugio y oxígeno", "Les dan pelo", "Les enseñan a volar"],
+    "Muchos animales comen plantas, viven en ellas y respiran el oxígeno que producen."]
+]);
+
+const LUGARES = { seco: ["Lugar muy seco 🏜️", ""], selva: ["Selva 🌴", ""], agua: ["Agua 💧", ""] };
+const ADAPTACIONES = seresEnEspanol([
+  ["🌵", "cactus", "seco", "Guarda agua en su tallo y sus hojas son espinas: así pierde muy poca agua."],
+  ["🌳", "acacia", "seco", "Vive donde llueve poco. Sus raíces, larguísimas, buscan el agua en lo profundo."],
+  ["🪴", "aloe vera", "seco", "Sus hojas gruesas guardan agua para cuando no llueve."],
+  ["🌿", "liana", "selva", "Trepa por los troncos de los árboles para llegar a la luz."],
+  ["🌳", "ceiba", "selva", "Crece altísima para conseguir luz por encima de los demás árboles."],
+  ["🌺", "orquídea", "selva", "Muchas viven sobre las ramas de los árboles para recibir más luz."],
+  ["🪷", "nenúfar", "agua", "Sus hojas flotan sobre el agua para recibir la luz del sol."],
+  ["🌾", "junco", "agua", "Vive en la orilla de ríos y lagunas. Sus tallos son largos y flexibles."],
+  ["🍃", "lenteja de agua", "agua", "Es una plantita diminuta que flota en charcas y estanques."]
+]);
+
+const PIENSA_RELACION = enEspanol([
+  ["En la selva, cerca del suelo hay muy poca luz. ¿Por qué los árboles crecen tanto?", ["Compiten por la luz", "Compiten por el agua", "Quieren ver el mar"],
+    "El que crece más alto recibe más luz del sol."],
+  ["Pones una planta junto a la ventana y a los pocos días está inclinada hacia el cristal. ¿Por qué?", ["Crece buscando la luz", "Quiere salir a la calle", "Le pesan las hojas"],
+    "Los tallos crecen hacia la luz."],
+  ["¿Por qué el cactus tiene espinas en vez de hojas?", ["Para perder menos agua y defenderse", "Para atraer a las abejas", "Para trepar"],
+    "Por unas hojas anchas se perdería mucha agua, y en el desierto casi no llueve."],
+  ["La rafflesia, la flor más grande del mundo, huele a carne podrida. ¿Para qué?", ["Para atraer a las moscas que llevan su polen", "Para que nadie se acerque", "Porque está enferma"],
+    "A las moscas les atrae ese olor y, sin saberlo, llevan el polen de una flor a otra."],
+  ["Los árboles de hoja caduca pierden las hojas en otoño. ¿Para qué?", ["Para pasar el invierno gastando menos", "Porque se ponen enfermos", "Porque se aburren"],
+    "En invierno hay menos luz y hace frío. Sin hojas, el árbol gasta menos agua y energía."],
+  ["Una semilla bajo tierra no ve el sol. ¿Cómo sabe hacia dónde crecer?", ["La raíz crece hacia abajo y el tallo hacia arriba", "No lo sabe y crece de lado", "Le ayuda una lombriz"],
+    "Las plantas notan hacia dónde está abajo, aunque estén a oscuras."]
+]);
+
+// ---------- 3.5 Plant life cycles (inglés) ----------
+const CICLOS = [
+  { id: "sunflower", en: "a sunflower", es: "el girasol", etapas: [
+    ["🌱 germination: the seed begins to grow", "germinación: la semilla empieza a crecer"],
+    ["🌿 the plant grows", "la planta crece"],
+    ["🌻 the plant is fully grown and makes flowers", "la planta es adulta y da flores"],
+    ["🟤 the seeds fall to the ground", "las semillas caen al suelo"]] },
+  { id: "peach", en: "a peach tree", es: "el melocotonero", etapas: [
+    ["🌸 flowers", "flores"], ["🐝 pollination", "polinización"], ["fertilisation", "fecundación"],
+    ["🍑 fruit with seeds", "fruto con semillas"], ["🌱 germination", "germinación"], ["🌳 the tree grows", "el árbol crece"]] }
+];
+
+const PALABRAS_CICLO = [
+  ["The life cycle is the different ___ that living things go through.", "El ciclo de vida son las distintas ___ por las que pasan los seres vivos.",
+    [["stages", "etapas"], ["colours", "colores"], ["leaves", "hojas"]],
+    "Plants and animals go through stages: they are born, grow, reproduce and die.", "Las plantas y los animales pasan por etapas: nacen, crecen, se reproducen y mueren."],
+  ["When the seed begins to grow into a new plant, it is called ___.", "Cuando la semilla empieza a crecer y se convierte en una planta nueva, se llama ___.",
+    [["germination", "germinación"], ["pollination", "polinización"], ["fertilisation", "fecundación"]],
+    "Germination starts and the seed begins to grow.", "Empieza la germinación y la semilla empieza a crecer."],
+  ["During ___, pollen is carried from one flower to another.", "Durante la ___, el polen viaja de una flor a otra.",
+    [["pollination", "polinización"], ["germination", "germinación"], ["photosynthesis", "fotosíntesis"]],
+    "Insects and the wind carry pollen from flower to flower.", "Los insectos y el viento llevan el polen de flor en flor."],
+  ["Pollen travels down the style to the ovary and a new seed is formed. This is called ___.", "El polen baja por el estilo hasta el ovario y se forma una semilla nueva. Esto se llama ___.",
+    [["fertilisation", "fecundación"], ["germination", "germinación"], ["pollination", "polinización"]],
+    "Fertilisation: a new seed is formed in the ovary.", "Fecundación: en el ovario se forma una semilla nueva."],
+  ["For some plants, the flower develops into a ___ with the seeds inside.", "En algunas plantas, la flor se convierte en un ___ con las semillas dentro.",
+    [["fruit", "fruto"], ["root", "raíz"], ["leaf", "hoja"]],
+    "A peach, an apple or a tomato are fruits with seeds inside.", "El melocotón, la manzana o el tomate son frutos con semillas dentro."],
+  ["When the plant is fully grown, it produces ___.", "Cuando la planta es adulta, da ___.",
+    [["flowers", "flores"], ["roots", "raíces"], ["stones", "piedras"]],
+    "The adult plant makes flowers.", "La planta adulta da flores."],
+  ["The seeds fall to the ___.", "Las semillas caen al ___.",
+    [["ground", "suelo"], ["sky", "cielo"], ["clouds", "nubes"]],
+    "From each seed on the ground, a new plant can grow.", "De cada semilla del suelo puede crecer una planta nueva."],
+  ["From each seed, a new ___ can grow.", "De cada semilla puede crecer una ___ nueva.",
+    [["plant", "planta"], ["animal", "animal"], ["stone", "piedra"]],
+    "That is why the life cycle starts again.", "Por eso el ciclo de vida vuelve a empezar."],
+  ["Who can carry pollen from one flower to another?", "¿Quién puede llevar el polen de una flor a otra?",
+    [["insects and the wind", "los insectos y el viento"], ["the roots", "las raíces"], ["the stones", "las piedras"]],
+    "Bees, butterflies and the wind help with pollination.", "Las abejas, las mariposas y el viento ayudan en la polinización."],
+  ["What is «seed» in Spanish?", "¿Cómo se dice «seed» en español?",
+    [["semilla", "semilla"], ["hoja", "hoja"], ["raíz", "raíz"]],
+    "Seed = semilla.", "Seed = semilla."],
+  ["What is «ground» in Spanish?", "¿Cómo se dice «ground» en español?",
+    [["suelo", "suelo"], ["cielo", "cielo"], ["tronco", "tronco"]],
+    "Ground = suelo.", "Ground = suelo."]
+];
+
+const THINK_CICLO = [
+  ["Why do plants make seeds?", "¿Para qué fabrican semillas las plantas?",
+    [["To make new plants", "Para que nazcan plantas nuevas"], ["To feed the roots", "Para alimentar las raíces"], ["To catch the sun", "Para atrapar el sol"]],
+    "From each seed, a new plant can grow.", "De cada semilla puede crecer una planta nueva."],
+  ["What does a seed need to germinate?", "¿Qué necesita una semilla para germinar?",
+    [["Water and warmth", "Agua y calor"], ["Only salt", "Solo sal"], ["Nothing at all", "Nada"]],
+    "Seeds need water, air and the right temperature to germinate.", "Las semillas necesitan agua, aire y una temperatura adecuada para germinar."],
+  ["Why is it called a life cycle?", "¿Por qué se llama ciclo de vida?",
+    [["It starts again: the new plant makes new seeds", "Vuelve a empezar: la planta nueva da semillas nuevas"], ["Because plants ride bikes", "Porque las plantas montan en bici"], ["Because it only happens once", "Porque solo pasa una vez"]],
+    "A cycle happens again and again.", "Un ciclo se repite una y otra vez."],
+  ["A peach has a hard stone inside. What is inside the stone?", "El melocotón tiene un hueso duro. ¿Qué hay dentro del hueso?",
+    [["The seed", "La semilla"], ["Water", "Agua"], ["Pollen", "Polen"]],
+    "The stone protects the seed. If you plant it, a new peach tree can grow.", "El hueso protege la semilla. Si lo plantas, puede crecer un melocotonero nuevo."],
+  ["What happens to the flower after fertilisation?", "¿Qué le pasa a la flor después de la fecundación?",
+    [["It becomes a fruit with seeds", "Se convierte en un fruto con semillas"], ["It becomes a root", "Se convierte en una raíz"], ["Nothing", "Nada"]],
+    "For some plants, the flower develops into a fruit with the seeds inside.", "En algunas plantas, la flor se convierte en un fruto con las semillas dentro."],
+  ["Which comes first, the flower or the fruit?", "¿Qué sale antes, la flor o el fruto?",
+    [["The flower", "La flor"], ["The fruit", "El fruto"], ["They come at the same time", "Salen a la vez"]],
+    "First the flower, then pollination and fertilisation, and then the fruit.", "Primero la flor, después la polinización y la fecundación, y luego el fruto."],
+  ["Is a seed a living thing?", "¿Una semilla es un ser vivo?",
+    [["Yes: there is a tiny plant inside", "Sí: dentro hay una plantita diminuta"], ["No, it is a stone", "No, es una piedra"], ["Only when it is red", "Solo cuando es roja"]],
+    "A seed is waiting for water and warmth to start growing.", "La semilla espera a tener agua y calor para empezar a crecer."],
+  ["Why do bees visit flowers?", "¿Por qué las abejas visitan las flores?",
+    [["To drink nectar, and they carry pollen too", "Para beber néctar, y de paso llevan polen"], ["To sleep", "Para dormir"], ["To eat the roots", "Para comer raíces"]],
+    "While bees drink nectar, pollen sticks to their body.", "Mientras beben néctar, el polen se les pega al cuerpo."]
+];
+
+// ---------- Glosario ----------
+const GLOSARIO = [
+  ["3.1 Characteristics of plants", [
+    ["plant", "planta"], ["living things", "seres vivos"], ["roots", "raíces"], ["stem", "tallo"], ["leaf / leaves", "hoja / hojas"],
+    ["flower", "flor"], ["fruit", "fruto"], ["seed", "semilla"], ["water", "agua"], ["nutrients", "nutrientes"],
+    ["sunlight", "luz del sol"], ["carbon dioxide", "dióxido de carbono"], ["oxygen", "oxígeno"], ["to absorb", "absorber"],
+    ["to release", "expulsar, soltar"], ["to hold", "sujetar"], ["ground", "suelo"], ["trunk", "tronco"], ["tree", "árbol"],
+    ["bush", "arbusto"], ["grass", "hierba"], ["flexible", "flexible"], ["deciduous", "de hoja caduca"], ["evergreen", "de hoja perenne"], ["autumn", "otoño"]]],
+  ["3.2 Nutrición · Plant nutrition", [
+    ["nutrition", "nutrición"], ["raw sap", "savia bruta"], ["elaborated sap", "savia elaborada"], ["mineral salts", "sales minerales"],
+    ["photosynthesis", "fotosíntesis"], ["air", "aire"], ["food", "alimento"], ["to breathe", "respirar"], ["environment", "medio, entorno"]]],
+  ["3.3 Reproducción · Plant reproduction", [
+    ["reproduction", "reproducción"], ["pistil", "pistilo"], ["stigma", "estigma"], ["style", "estilo"], ["ovary", "ovario"],
+    ["stamen", "estambre"], ["anther", "antera"], ["filament", "filamento"], ["pollen", "polen"], ["petal", "pétalo"],
+    ["sepal", "sépalo"], ["pollinators", "polinizadores"], ["to attract", "atraer"], ["to protect", "proteger"], ["wind", "viento"]]],
+  ["3.4 Cómo se relacionan · How plants interact", [
+    ["to move", "moverse"], ["light", "luz"], ["to adapt", "adaptarse"], ["thorns", "espinas"], ["to defend", "defenderse"],
+    ["desert", "desierto"], ["rainforest", "selva"]]],
+  ["3.5 Plant life cycles", [
+    ["life cycle", "ciclo de vida"], ["stage", "etapa"], ["germination", "germinación"], ["to grow", "crecer"],
+    ["fully grown", "adulta, ya crecida"], ["pollination", "polinización"], ["fertilisation", "fecundación"], ["to fall", "caer"]]]
+];
+
+// ---------- Vocabulario ----------
+// Solo palabras escritas en Core Concepts (pp. 8–11) o en el PDF 3.1. [inglés, español, emoji o "", punto]
+const VOCAB = [
+  ["plants", "plantas", "🌱", "3.1"], ["living things", "seres vivos", "", "3.1"], ["roots", "raíces", "", "3.1"],
+  ["stem", "tallo", "", "3.1"], ["leaves", "hojas", "🍃", "3.1"], ["flowers", "flores", "🌸", "3.1"], ["fruit", "fruto", "🍅", "3.1"],
+  ["water", "agua", "💧", "3.1"], ["nutrients", "nutrientes", "", "3.1"], ["sunlight", "luz del sol", "☀️", "3.1"],
+  ["carbon dioxide", "dióxido de carbono", "", "3.1"], ["oxygen", "oxígeno", "", "3.1"],
+  ["to absorb", "absorber", "", "3.1"], ["to release", "expulsar, soltar", "", "3.1"], ["to hold", "sujetar", "", "3.1"],
+  ["ground", "suelo", "", "3.1"], ["trunk", "tronco", "", "3.1"], ["trees", "árboles", "🌳", "3.1"], ["bushes", "arbustos", "", "3.1"],
+  ["grass", "hierba", "☘️", "3.1"], ["flexible", "flexible", "", "3.1"], ["deciduous", "de hoja caduca", "", "3.1"],
+  ["evergreen", "de hoja perenne", "🌲", "3.1"], ["autumn", "otoño", "🍂", "3.1"],
+
+  ["nutrition", "nutrición", "", "3.2"], ["raw sap", "savia bruta", "", "3.2"], ["elaborated sap", "savia elaborada", "", "3.2"],
+  ["photosynthesis", "fotosíntesis", "", "3.2"], ["air", "aire", "💨", "3.2"], ["environment", "medio, entorno", "", "3.2"],
+  ["to survive", "sobrevivir", "", "3.2"],
+
+  ["reproduction", "reproducción", "", "3.3"], ["pistil", "pistilo", "", "3.3"], ["stigma", "estigma", "", "3.3"],
+  ["style", "estilo", "", "3.3"], ["ovary", "ovario", "", "3.3"], ["stamen", "estambre", "", "3.3"], ["anther", "antera", "", "3.3"],
+  ["filament", "filamento", "", "3.3"], ["pollen", "polen", "", "3.3"], ["petals", "pétalos", "", "3.3"], ["sepals", "sépalos", "", "3.3"],
+  ["pollinators", "polinizadores", "🐝", "3.3"], ["seed", "semilla", "🌰", "3.3"], ["to attract", "atraer", "", "3.3"],
+  ["to protect", "proteger", "", "3.3"],
+
+  ["life cycle", "ciclo de vida", "🔄", "3.5"], ["stages", "etapas", "", "3.5"], ["germination", "germinación", "", "3.5"],
+  ["to grow", "crecer", "", "3.5"], ["pollination", "polinización", "", "3.5"], ["fertilisation", "fecundación", "", "3.5"],
+  ["fully grown", "adulta, ya crecida", "", "3.5"]
+];
+const PUNTOS = [["3.1", "Characteristics of plants"], ["3.2", "Nutrición"], ["3.3", "Reproducción"], ["3.4", "Cómo se relacionan"], ["3.5", "Plant life cycles"]];
+const PUNTOS_VOCAB = PUNTOS.filter((p) => VOCAB.some((v) => v[3] === p[0]));
+
+// ---------- Voz en inglés (la del dispositivo; sin voz, no hay botones 🔊) ----------
+const hayVoz = "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance !== "undefined";
+let voz = null;
+function elegirVoz() {
+  try {
+    const vs = speechSynthesis.getVoices();
+    voz = vs.find((v) => /^en[-_]GB$/i.test(v.lang)) || vs.find((v) => /^en[-_]GB/i.test(v.lang)) || vs.find((v) => /^en/i.test(v.lang)) || null;
+  } catch (e) { voz = null; }
+}
+if (hayVoz) { elegirVoz(); try { speechSynthesis.addEventListener("voiceschanged", elegirVoz); } catch (e) {} }
+function decir(texto) {
+  if (!hayVoz) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = voz ? voz.lang : "en-GB";
+    if (voz) u.voice = voz;
+    u.rate = 0.8;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+// =====================================================================
+// CONSTRUCCIÓN DE PREGUNTAS
+// Cada pregunta: { tipo: "una" | "ordenar" | "deletrear", prueba, clave, grupo, enunciado, opciones: [{en, es}],
+//                  correctas: [índices], porque, porqueEs, resumen, correctaTexto }
+// En los puntos en español, «en» lleva el texto en español y «es» va vacío.
+// =====================================================================
+function barajar(lista) {
+  const a = lista.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const hueco = (t) => t.replace("___", '<span class="hueco"></span>');
+const linea = (t, clase) => `<span class="es ${clase || ""}">${t || ""}</span>`;
+
+function deHecho(prueba, h, n) {
+  const [pregunta, preguntaEs, respuestas, porque, porqueEs] = h;
+  const opciones = barajar(respuestas.map(([en, es]) => ({ en, es })));
+  const correcta = respuestas[0][0];
+  return {
+    tipo: "una", prueba, clave: prueba + "|" + pregunta + "|" + correcta, grupo: prueba + n,
+    enunciado: `<p class="frase">${hueco(pregunta)}</p><p class="centro">${linea(hueco(preguntaEs))}</p>`,
+    opciones, correctas: [opciones.findIndex((o) => o.en === correcta)],
+    porque, porqueEs, resumen: pregunta.replace("___", "…"), correctaTexto: correcta
+  };
+}
+
+function deSer(prueba, a, categorias, nombres) {
+  const [emoji, en, es, cat, porque, porqueEs] = a;
+  const opciones = categorias.map((k) => ({ en: nombres[k][0], es: nombres[k][1] }));
+  return {
+    tipo: "una", prueba, clave: prueba + "|" + en, grupo: en,
+    enunciado: `<div class="emoji">${emoji}</div><div class="animal">${en}</div><div class="centro">${linea(es)}</div>`,
+    opciones, correctas: [categorias.indexOf(cat)],
+    porque, porqueEs, resumen: `${emoji} ${en}`, correctaTexto: nombres[cat][0]
+  };
+}
+
+function deCamino(prueba, [titulo, pasos]) {
+  return {
+    tipo: "ordenar", prueba, clave: prueba + "|" + titulo, grupo: titulo,
+    enunciado: `<p class="frase">${titulo}</p>`,
+    opciones: pasos.map((p) => ({ en: p, es: "" })),
+    porque: "<ol>" + pasos.map((p) => `<li>${p}</li>`).join("") + "</ol>", porqueEs: "",
+    resumen: `Ordena: ${titulo}`, correctaTexto: "el orden de abajo"
+  };
+}
+
+function deOrden(ciclo, inicio) {
+  const n = ciclo.etapas.length;
+  const piezas = [];
+  for (let i = 0; i < n; i++) piezas.push(ciclo.etapas[(inicio + i) % n]);
+  const primera = piezas[0];
+  const texto = piezas.map((p) => p[0]).join(" → ");
+  return {
+    tipo: "ordenar", prueba: "orden", clave: "orden|" + ciclo.id + "|" + inicio, grupo: ciclo.id,
+    enunciado: `<p class="frase">The life cycle of ${ciclo.en}</p><p class="centro">${linea("El ciclo de vida de " + ciclo.es)}</p>` +
+      `<p class="centro">Start with: <b>${primera[0]}</b>${linea("Empieza por: " + primera[1])}</p>`,
+    opciones: piezas.map(([en, es]) => ({ en, es })),
+    porque: texto, porqueEs: piezas.map((p) => p[1]).join(" → "),
+    resumen: `Life cycle of ${ciclo.en}`, correctaTexto: texto
+  };
+}
+
+function deSiguiente(ciclo, i, antes) {
+  const n = ciclo.etapas.length;
+  const etapa = ciclo.etapas[i];
+  const objetivo = ciclo.etapas[(i + (antes ? n - 1 : 1)) % n];
+  const usada = (e) => e[0] === etapa[0] || e[0] === objetivo[0];
+  const otras = barajar(ciclo.etapas.filter((e) => !usada(e)));
+  const ajenas = barajar(CICLOS.filter((c) => c !== ciclo).flatMap((c) => c.etapas)).filter((e) => !usada(e));
+  const distractores = otras.slice(0, 2);
+  while (distractores.length < 2) distractores.push(ajenas.shift());
+  const opciones = barajar([objetivo, ...distractores]).map(([en, es]) => ({ en, es }));
+  const palabra = antes ? "before" : "after";
+  return {
+    tipo: "una", prueba: "siguiente", clave: `siguiente|${ciclo.id}|${i}|${palabra}`, grupo: ciclo.id,
+    enunciado: `<p class="frase">Life cycle of ${ciclo.en}:<br>what comes ${palabra} <b>${etapa[0]}</b>?</p>` +
+      `<p class="centro">${linea(`Ciclo de vida de ${ciclo.es}: ¿qué va ${antes ? "antes" : "después"} de «${etapa[1]}»?`)}</p>`,
+    opciones, correctas: [opciones.findIndex((o) => o.en === objetivo[0])],
+    porque: ciclo.etapas.map((e) => e[0]).join(" → "), porqueEs: ciclo.etapas.map((e) => e[1]).join(" → "),
+    resumen: `${ciclo.en}: what comes ${palabra} ${etapa[0]}?`, correctaTexto: objetivo[0]
+  };
+}
+
+// ---------- Vocabulario ----------
+const esVerbo = (en) => en.startsWith("to ");
+// Se puede deletrear: una sola palabra corta (los verbos sin «to»)
+const deletreable = (en) => /^(to )?[a-z]{3,9}$/.test(en);
+function palabrasDe(aj) {
+  const puntos = aj && aj.puntos && aj.puntos.length ? aj.puntos : PUNTOS_VOCAB.map((p) => p[0]);
+  return VOCAB.filter((v) => puntos.includes(v[3]));
+}
+// Parejas que se parecen demasiado para ponerlas juntas como opciones
+const PARECIDAS = [["stem", "trunk"], ["plants", "trees"], ["plants", "bushes"], ["plants", "grass"]];
+const parecidas = (a, b) => PARECIDAS.some((p) => p.includes(a[0]) && p.includes(b[0]));
+// Dos distractores: primero del mismo punto y del mismo tipo (verbo o no), luego de cualquier punto
+function otrasPalabras(v, campo, aj) {
+  const lado = campo === "en" ? 0 : 1;
+  const valida = (x) => x !== v && x[lado] !== v[lado] && !parecidas(x, v);
+  const capas = [
+    VOCAB.filter((x) => valida(x) && x[3] === v[3] && esVerbo(x[0]) === esVerbo(v[0])),
+    palabrasDe(aj).filter((x) => valida(x) && esVerbo(x[0]) === esVerbo(v[0])),
+    VOCAB.filter((x) => valida(x) && esVerbo(x[0]) === esVerbo(v[0])),
+    VOCAB.filter(valida)
+  ];
+  const elegidas = [];
+  for (const capa of capas) for (const x of barajar(capa)) {
+    if (elegidas.length < 2 && !elegidas.some((e) => e[lado] === x[lado])) elegidas.push(x);
+  }
+  return elegidas;
+}
+const icono = (v) => v[2] ? `<div class="emoji">${v[2]}</div>` : "";
+const botonVoz = (texto, grande) => hayVoz
+  ? `<p class="centro"><button class="btn-suave ${grande ? "voz-grande" : ""}" data-voz="${texto}">🔊 ${grande ? "Listen again" : "Listen"}</button></p>` : "";
+
+function deVocab(prueba, v, aj) {
+  const [en, es] = v;
+  const base = { prueba, clave: prueba + "|" + en, grupo: en, voz: en, porque: `${en} = ${es}`, porqueEs: "" };
+  if (prueba === "significa") {
+    const opciones = barajar([v, ...otrasPalabras(v, "es", aj)]).map((x) => ({ en: x[1], es: x[1] }));
+    return { ...base, tipo: "una", opciones, correctas: [opciones.findIndex((o) => o.en === es)],
+      enunciado: icono(v) + `<div class="animal">${en}</div>` + botonVoz(en),
+      resumen: `${en} → ?`, correctaTexto: es };
+  }
+  if (prueba === "dilo") {
+    const opciones = barajar([v, ...otrasPalabras(v, "en", aj)]).map((x) => ({ en: x[0], es: x[0] }));
+    return { ...base, tipo: "una", opciones, correctas: [opciones.findIndex((o) => o.en === en)],
+      enunciado: icono(v) + `<div class="animal">${es}</div>`,
+      resumen: `${es} → ?`, correctaTexto: en };
+  }
+  if (prueba === "escucha") {
+    const opciones = barajar([v, ...otrasPalabras(v, "en", aj)]).map((x) => ({ en: x[0], es: x[0] }));
+    return { ...base, tipo: "una", opciones, correctas: [opciones.findIndex((o) => o.en === en)], autoVoz: true,
+      enunciado: `<div class="emoji">👂</div>` + botonVoz(en, true),
+      resumen: `🔊 ${en}`, correctaTexto: en };
+  }
+  // deletrea
+  const prefijo = esVerbo(en) ? "to " : "";
+  return { ...base, tipo: "deletrear", palabra: en.slice(prefijo.length), prefijo,
+    enunciado: icono(v) + `<div class="animal">${es}</div>` + botonVoz(en),
+    resumen: `${es} ✏️`, correctaTexto: en };
+}
+
+// ---------- Pruebas ----------
+// idioma "es": la pregunta, las respuestas y los mensajes salen en español.
+const EN_INGLES_ELIGE = { consigna: "Choose the right answer.", consignaEs: "Elige la respuesta correcta." };
+const EN_INGLES_PIENSA = { titulo: "Think! 🤔", tituloEs: "¡Piensa!", pausa: true,
+  consigna: "Think and choose the best answer.", consignaEs: "Piensa y elige la mejor respuesta." };
+const ES_ELIGE = { idioma: "es", tituloEs: "", consignaEs: "", consigna: "Elige la respuesta correcta." };
+const ES_PIENSA = { idioma: "es", titulo: "¡Piensa! 🤔", tituloEs: "", pausa: true, consigna: "Piensa y elige la mejor respuesta.", consignaEs: "" };
+
+const PRUEBAS = {
+  significa: { titulo: "What does it mean?", tituloEs: "¿Qué significa?", vocab: true,
+    consigna: "Choose the Spanish meaning.", consignaEs: "Elige lo que significa en español.",
+    generar: (aj) => palabrasDe(aj).map((v) => deVocab("significa", v, aj)) },
+  dilo: { titulo: "How do you say it?", tituloEs: "¿Cómo se dice?", vocab: true,
+    consigna: "Choose the word in English.", consignaEs: "Elige la palabra en inglés.",
+    generar: (aj) => palabrasDe(aj).map((v) => deVocab("dilo", v, aj)) },
+  escucha: { titulo: "Listen 🔊", tituloEs: "Escucha", vocab: true, voz: true,
+    consigna: "Listen and choose the word you hear.", consignaEs: "Escucha y elige la palabra que oyes.",
+    generar: (aj) => palabrasDe(aj).map((v) => deVocab("escucha", v, aj)) },
+  deletrea: { titulo: "Spell it ✏️", tituloEs: "Escríbela", vocab: true,
+    consigna: "Tap the letters to write the word in English.", consignaEs: "Toca las letras para escribir la palabra en inglés.",
+    generar: (aj) => palabrasDe(aj).filter((v) => deletreable(v[0])).map((v) => deVocab("deletrea", v, aj)) },
+
+  // 3.1
+  partes: { punto: "3.1", titulo: "Plant parts", tituloEs: "Partes de la planta", ...EN_INGLES_ELIGE,
+    generar: () => PARTES.map((h, n) => deHecho("partes", h, n)) },
+  tipos: { punto: "3.1", titulo: "Tree, bush or grass?", tituloEs: "¿Árbol, arbusto o hierba?",
+    consigna: "Look at the stem. What type of plant is it?", consignaEs: "Fíjate en el tallo. ¿Qué tipo de planta es?",
+    generar: () => PLANTAS_TIPO.map((a) => deSer("tipos", a, ["tree", "bush", "grass"], TIPOS)) },
+  hojas: { punto: "3.1", titulo: "Deciduous or evergreen?", tituloEs: "¿Hoja caduca o perenne?",
+    consigna: "Does it lose its leaves in autumn?", consignaEs: "¿Pierde las hojas en otoño?",
+    generar: () => ARBOLES_HOJA.map((a) => deSer("hojas", a, ["dec", "ever"], HOJAS)) },
+  pensar1: { punto: "3.1", ...EN_INGLES_PIENSA,
+    generar: () => THINK_CARACT.map((h, n) => deHecho("pensar1", h, n)) },
+
+  // 3.2
+  funciones: { punto: "3.2", titulo: "¿Para qué sirve?", ...ES_ELIGE,
+    generar: () => FUNCIONES.map((h, n) => deHecho("funciones", h, n)) },
+  tomaproduce: { punto: "3.2", titulo: "¿Lo toma o lo produce?", ...ES_ELIGE,
+    consigna: "En la fotosíntesis, ¿la planta lo toma o lo produce?",
+    generar: () => SUSTANCIAS.map((a) => deSer("tomaproduce", a, ["toma", "produce"], TOMA_PRODUCE)) },
+  fotosintesis: { punto: "3.2", titulo: "La fotosíntesis", ...ES_ELIGE,
+    generar: () => FOTOSINTESIS.map((h, n) => deHecho("fotosintesis", h, n)) },
+  camino: { punto: "3.2", titulo: "Ordena los pasos", ...ES_ELIGE,
+    consigna: "Toca las frases en el orden en que pasan.",
+    generar: () => CAMINOS.map((c) => deCamino("camino", c)) },
+  pensar2: { punto: "3.2", ...ES_PIENSA,
+    generar: () => PIENSA_NUTRICION.map((h, n) => deHecho("pensar2", h, n)) },
+
+  // 3.3
+  flor: { punto: "3.3", titulo: "Las partes de la flor", ...ES_ELIGE,
+    generar: () => FLOR.map((h, n) => deHecho("flor", h, n)) },
+  proceso: { punto: "3.3", titulo: "Polinización, fecundación y semillas", ...ES_ELIGE,
+    generar: () => PROCESO.map((h, n) => deHecho("proceso", h, n)) },
+  semillas: { punto: "3.3", titulo: "Semillas viajeras", ...ES_ELIGE,
+    consigna: "¿Quién lleva estas semillas lejos de su planta?",
+    generar: () => SEMILLAS.map((a) => deSer("semillas", a, ["viento", "animales", "agua"], VIAJES)) },
+  pensar3: { punto: "3.3", ...ES_PIENSA,
+    generar: () => PIENSA_REPRO.map((h, n) => deHecho("pensar3", h, n)) },
+
+  // 3.4
+  relacion: { punto: "3.4", titulo: "Se mueven y se defienden", ...ES_ELIGE,
+    generar: () => RELACION.map((h, n) => deHecho("relacion", h, n)) },
+  adaptaciones: { punto: "3.4", titulo: "¿Dónde vive?", ...ES_ELIGE,
+    consigna: "Lee cómo es la planta. ¿Dónde vive?",
+    generar: () => ADAPTACIONES.map((a) => deSer("adaptaciones", a, ["seco", "selva", "agua"], LUGARES)) },
+  pensar4: { punto: "3.4", ...ES_PIENSA,
+    generar: () => PIENSA_RELACION.map((h, n) => deHecho("pensar4", h, n)) },
+
+  // 3.5
+  orden: { punto: "3.5", titulo: "Put it in order", tituloEs: "Ordena el ciclo",
+    consigna: "Tap the stages in the right order.", consignaEs: "Toca las etapas en el orden correcto.",
+    generar: () => CICLOS.flatMap((c) => c.etapas.map((e, i) => deOrden(c, i))) },
+  siguiente: { punto: "3.5", titulo: "What comes next?", tituloEs: "¿Qué viene después?",
+    consigna: "Choose the right stage.", consignaEs: "Elige la etapa correcta.",
+    generar: () => CICLOS.flatMap((c) => c.etapas.flatMap((e, i) => [deSiguiente(c, i, false), deSiguiente(c, i, true)])) },
+  palabras5: { punto: "3.5", titulo: "Key words", tituloEs: "Palabras clave",
+    consigna: "Choose the right word.", consignaEs: "Elige la palabra correcta.",
+    generar: () => PALABRAS_CICLO.map((h, n) => deHecho("palabras5", h, n)) },
+  pensar5: { punto: "3.5", ...EN_INGLES_PIENSA,
+    generar: () => THINK_CICLO.map((h, n) => deHecho("pensar5", h, n)) }
+};
+
+const TEMAS = [
+  { id: "caract", emoji: "🌱", titulo: "3.1 Characteristics of plants", tituloEs: "Características de las plantas",
+    desc: "Parts of a plant · Trees, bushes and grass · Leaves", pruebas: ["partes", "tipos", "hojas", "pensar1"] },
+  { id: "nutricion", emoji: "☀️", idioma: "es", titulo: "3.2 Nutrición de las plantas",
+    desc: "Raíz, tallo y hojas · La fotosíntesis", pruebas: ["funciones", "tomaproduce", "fotosintesis", "camino", "pensar2"] },
+  { id: "repro", emoji: "🌸", idioma: "es", titulo: "3.3 Reproducción de las plantas",
+    desc: "Partes de la flor · Polinización · Semillas viajeras", pruebas: ["flor", "proceso", "semillas", "pensar3"] },
+  { id: "relacion", emoji: "🌵", idioma: "es", titulo: "3.4 Cómo se relacionan las plantas",
+    desc: "Se mueven, se defienden y se adaptan", pruebas: ["relacion", "adaptaciones", "pensar4"] },
+  { id: "ciclo", emoji: "🔄", titulo: "3.5 Plant life cycles", tituloEs: "El ciclo de vida de las plantas", ancho: true,
+    desc: "Germination, pollination, fertilisation and seeds", pruebas: ["orden", "siguiente", "palabras5", "pensar5"] },
+  { id: "vocab", emoji: "📚", titulo: "Vocabulary", tituloEs: "Vocabulario", ancho: true, puntos: PUNTOS_VOCAB,
+    desc: "Learn the key words in English: meaning, listening and spelling", pruebas: ["significa", "dilo", "escucha", "deletrea"] },
+  { id: "mix", emoji: "🎲", titulo: "Mix: all of Unit 3", tituloEs: "Todo el tema mezclado", ancho: true, puntos: PUNTOS, mix: true,
+    desc: "Questions from every part — great before a test!", pruebas: [] }
+];
+
+// Reparte las pruebas por turnos, sin repetir preguntas ni la misma planta seguida.
+// Si una prueba se queda sin preguntas nuevas, vuelve a usar las suyas (sin repetir las 3 últimas).
+function generarPartida(pruebas, cantidad, aj) {
+  const pools = pruebas.map((id) => ({ id, items: barajar(PRUEBAS[id].generar(aj)) }));
+  const elegidas = [];
+  const usadas = new Set();
+  let turno = [];
+  while (elegidas.length < cantidad) {
+    if (!turno.length) turno = barajar(pools);
+    const pool = turno.shift();
+    const ultimo = elegidas.length ? elegidas[elegidas.length - 1].grupo : null;
+    let i = pool.items.findIndex((q) => !usadas.has(q.clave) && q.grupo !== ultimo);
+    if (i < 0) i = pool.items.findIndex((q) => !usadas.has(q.clave));
+    if (i < 0) {
+      const recientes = new Set(elegidas.slice(-3).map((q) => q.clave));
+      pool.items = barajar(PRUEBAS[pool.id].generar(aj));
+      i = pool.items.findIndex((q) => !recientes.has(q.clave) && q.grupo !== ultimo);
+      if (i < 0) i = pool.items.findIndex((q) => !recientes.has(q.clave));
+      if (i < 0) i = 0;
+    }
+    const [q] = pool.items.splice(i, 1);
+    usadas.add(q.clave);
+    q.pausa = !!PRUEBAS[q.prueba].pausa;
+    elegidas.push(q);
+  }
+  return elegidas;
+}
+
+// =====================================================================
+// INTERFAZ
+// =====================================================================
+const $ = (id) => document.getElementById(id);
+let tema, ajustes, preguntas, actual, aciertos, fallos, respondida, temporizador;
+const PREFIJO = "science-notebook-u3-";
+
+// Textos de la interfaz: en los puntos en español, solo español; si no, inglés con la ayuda.
+const enEspanolTema = () => !!(tema && tema.idioma === "es");
+const T = (en, es, espanol = enEspanolTema()) => espanol ? es : en + linea(es);
+const esPregunta = (q) => PRUEBAS[q.prueba].idioma === "es";
+
+function mostrar(pantalla) {
+  for (const id of ["pantalla-menu", "pantalla-inicio", "pantalla-juego", "pantalla-final", "pantalla-glosario"]) {
+    $(id).classList.toggle("oculto", id !== pantalla);
+  }
+  window.scrollTo(0, 0);
+}
+
+// ---------- Ayuda en español ----------
+function ponerAyuda(activa) {
+  document.body.classList.toggle("ayuda", activa);
+  $("ayuda").textContent = activa ? "🇪🇸 Help: on" : "🇪🇸 Help: off";
+  try { localStorage.setItem("science-notebook-ayuda", activa ? "1" : "0"); } catch (e) {}
+}
+
+// ---------- Menú y opciones ----------
+function pintarMenu() {
+  const menu = $("menu");
+  for (const t of TEMAS) {
+    const b = document.createElement("button");
+    b.className = "tema" + (t.ancho ? " ancho" : "");
+    const bandera = t.idioma === "es" ? '<span class="bandera">🇪🇸</span>' : t.id === "mix" ? "" : '<span class="bandera">🇬🇧</span>';
+    b.innerHTML = `<span class="icono">${t.emoji}</span><b>${t.titulo}${bandera}</b>${linea(t.tituloEs)}<span class="desc">${t.desc}</span>`;
+    b.addEventListener("click", () => abrirTema(t));
+    menu.appendChild(b);
+  }
+  const g = document.createElement("button");
+  g.className = "tema ancho";
+  g.innerHTML = `<span class="icono">📖</span><b>Glossary</b>${linea("Glosario")}<span class="desc">Key words in English and Spanish</span>`;
+  g.addEventListener("click", () => mostrar("pantalla-glosario"));
+  menu.appendChild(g);
+}
+
+function pruebasDeMix(puntos) {
+  return Object.keys(PRUEBAS).filter((id) => !PRUEBAS[id].vocab && puntos.includes(PRUEBAS[id].punto));
+}
+
+function abrirTema(t) {
+  tema = t;
+  $("titulo-tema").textContent = `${t.emoji} ${t.titulo}`;
+  $("desc-tema").innerHTML = t.desc + linea(t.tituloEs);
+  $("aviso-inicio").textContent = "";
+  let n = 1;
+  $("tarjeta-puntos").classList.toggle("oculto", !t.puntos);
+  if (t.puntos) $("txt-puntos").innerHTML = `${n++}. ` + T("Which parts of the unit?", "¿Qué puntos del tema?");
+  $("tarjeta-pruebas").classList.toggle("oculto", !!t.mix);
+  if (!t.mix) $("txt-pruebas").innerHTML = `${n++}. ` + T("Which games?", "¿Qué juegos?");
+  $("txt-cantidad").innerHTML = `${n++}. ` + T("How many questions?", "¿Cuántas preguntas?");
+  $("empezar").textContent = enEspanolTema() ? "¡Empezar! ▶" : "Start! ▶";
+  $("opciones-puntos").innerHTML = t.puntos ? t.puntos.map(([id, nombre]) =>
+    `<label class="casilla"><input type="checkbox" name="punto" value="${id}" checked> <span>${id} ${nombre}</span></label>`).join("") : "";
+  const cont = $("opciones-pruebas");
+  cont.innerHTML = "";
+  for (const id of t.pruebas) {
+    const p = PRUEBAS[id];
+    if (p.voz && !hayVoz) continue;
+    cont.insertAdjacentHTML("beforeend",
+      `<label class="casilla"><input type="checkbox" name="prueba" value="${id}" checked> <span>${p.titulo}${linea(p.tituloEs)}</span></label>`);
+  }
+  cargarAjustes();
+  mostrar("pantalla-inicio");
+}
+
+function leerAjustes() {
+  const puntos = [...document.querySelectorAll('#opciones-puntos input:checked')].map((i) => i.value);
+  return {
+    pruebas: tema.mix ? pruebasDeMix(puntos)
+      : [...document.querySelectorAll('#opciones-pruebas input:checked')].map((i) => i.value),
+    puntos,
+    cantidad: Number(document.querySelector('input[name="cantidad"]:checked').value)
+  };
+}
+function guardarAjustes() {
+  try { localStorage.setItem(PREFIJO + tema.id, JSON.stringify(ajustes)); } catch (e) {}
+}
+function cargarAjustes() {
+  let a = null;
+  try { a = JSON.parse(localStorage.getItem(PREFIJO + tema.id)); } catch (e) {}
+  if (!a) return;
+  if (!tema.mix) document.querySelectorAll('#opciones-pruebas input').forEach((i) => (i.checked = a.pruebas.includes(i.value)));
+  if (a.puntos && tema.puntos) document.querySelectorAll('#opciones-puntos input').forEach((i) => (i.checked = a.puntos.includes(i.value)));
+  document.querySelectorAll('input[name="cantidad"]').forEach((i) => (i.checked = Number(i.value) === a.cantidad));
+}
+
+// ---------- Partida ----------
+function empezar() {
+  ajustes = leerAjustes();
+  if (tema.puntos && !ajustes.puntos.length) { $("aviso-inicio").textContent = "Choose at least one part. · Elige al menos un punto."; return; }
+  if (!ajustes.pruebas.length) {
+    $("aviso-inicio").textContent = enEspanolTema() ? "Elige al menos un juego." : "Choose at least one game. · Elige al menos un juego.";
+    return;
+  }
+  $("aviso-inicio").textContent = "";
+  guardarAjustes();
+  preguntas = generarPartida(ajustes.pruebas, ajustes.cantidad, ajustes);
+  actual = 0;
+  aciertos = 0;
+  fallos = [];
+  mostrar("pantalla-juego");
+  pintarPregunta();
+}
+
+function crearBoton(o) {
+  const b = document.createElement("button");
+  b.className = "resp";
+  b.innerHTML = `<span class="num oculto"></span>${o.en}` + (o.es && o.es !== o.en ? linea(o.es) : "");
+  return b;
+}
+
+function columnas(opciones) {
+  if (opciones.some((o) => o.en.length > 18)) return "uno";
+  return opciones.length === 3 ? "tres" : "dos";
+}
+
+function pintarPregunta() {
+  clearTimeout(temporizador);
+  const q = preguntas[actual];
+  const p = PRUEBAS[q.prueba];
+  const esp = esPregunta(q);
+  respondida = false;
+  $("contador").textContent = `${esp ? "Pregunta" : "Question"} ${actual + 1} ${esp ? "de" : "of"} ${preguntas.length}`;
+  $("aciertos").textContent = `✔ ${aciertos}`;
+  $("salir").textContent = esp ? "✕ Salir" : "✕ Exit";
+  $("siguiente").textContent = esp ? "Siguiente ➜" : "Next ➜";
+  $("progreso").style.width = (actual / preguntas.length) * 100 + "%";
+  $("tipo").innerHTML = p.titulo + linea(p.tituloEs);
+  $("consigna").className = "consigna";
+  $("consigna").innerHTML = p.consigna + linea(p.consignaEs);
+  $("feedback").className = "feedback";
+  $("feedback").innerHTML = "";
+  $("siguiente").style.display = "none";
+  $("comprobar").style.display = "none";
+  $("enunciado").innerHTML = q.enunciado;
+  const cont = $("respuestas");
+  cont.innerHTML = "";
+  if (q.tipo === "una") pintarUna(q, cont);
+  if (q.tipo === "ordenar") pintarOrdenar(q, cont);
+  if (q.tipo === "deletrear") pintarDeletrear(q, cont);
+  conectarVoz($("enunciado"));
+  if (q.autoVoz) decir(q.voz);
+}
+
+// Botones 🔊: cualquier elemento con data-voz dice ese texto
+function conectarVoz(cont) {
+  cont.querySelectorAll("[data-voz]").forEach((b) => b.addEventListener("click", () => decir(b.dataset.voz)));
+}
+
+function pintarDeletrear(q, cont) {
+  const letras = q.palabra.split("");
+  let orden = barajar(letras.map((l, i) => i));
+  for (let n = 0; n < 10 && orden.every((x, i) => x === i); n++) orden = barajar(orden);
+  const puestas = []; // fichas pulsadas, en orden
+  const huecos = document.createElement("div");
+  huecos.className = "huecos";
+  const fichas = document.createElement("div");
+  fichas.className = "fichas";
+  const botones = orden.map((idx) => {
+    const b = document.createElement("button");
+    b.className = "resp ficha";
+    b.textContent = letras[idx];
+    b.addEventListener("click", () => {
+      if (respondida || b.disabled) return;
+      puestas.push(b);
+      b.disabled = true;
+      pintarHuecos();
+      if (puestas.length === letras.length) comprobar();
+    });
+    fichas.appendChild(b);
+    return b;
+  });
+  const borrar = document.createElement("button");
+  borrar.className = "btn-suave";
+  borrar.textContent = "⌫ Delete";
+  borrar.addEventListener("click", () => {
+    if (respondida || !puestas.length) return;
+    puestas.pop().disabled = false;
+    pintarHuecos();
+  });
+  const acciones = document.createElement("p");
+  acciones.className = "centro";
+  acciones.appendChild(borrar);
+  cont.append(huecos, fichas, acciones);
+  pintarHuecos();
+
+  function escrito() { return puestas.map((b) => b.textContent).join(""); }
+  function pintarHuecos(estado) {
+    const hecho = escrito();
+    huecos.className = "huecos" + (estado ? " " + estado : "");
+    huecos.innerHTML = (q.prefijo ? `<span class="prefijo">${q.prefijo.trim()}</span>` : "") +
+      letras.map((l, i) => `<span class="letra">${hecho[i] || ""}</span>`).join("");
+  }
+  function comprobar() {
+    const bien = escrito() === q.palabra;
+    pintarHuecos(bien ? "bien" : "mal");
+    botones.forEach((b) => (b.disabled = true));
+    acciones.style.display = "none";
+    terminar(bien, q, q.prefijo + escrito());
+  }
+}
+
+function pintarUna(q, cont) {
+  const f = document.createElement("div");
+  f.className = "botones " + columnas(q.opciones);
+  const botones = q.opciones.map((o, i) => {
+    const b = crearBoton(o);
+    b.addEventListener("click", () => {
+      if (respondida) return;
+      marcar(botones, [i], q.correctas);
+      terminar(q.correctas[0] === i, q, q.opciones[i].en);
+    });
+    f.appendChild(b);
+    return b;
+  });
+  cont.appendChild(f);
+}
+
+function pintarOrdenar(q, cont) {
+  let orden = barajar(q.opciones.map((o, i) => i));
+  for (let n = 0; n < 10 && orden.every((x, i) => x === i); n++) orden = barajar(orden);
+  const elegidos = [];
+  const f = document.createElement("div");
+  f.className = "botones uno";
+  const botones = orden.map((idx) => {
+    const b = crearBoton(q.opciones[idx]);
+    b.addEventListener("click", () => {
+      if (respondida || elegidos.includes(idx)) return;
+      elegidos.push(idx);
+      const num = b.querySelector(".num");
+      num.textContent = elegidos.length;
+      num.classList.remove("oculto");
+      b.classList.add("elegido");
+      if (elegidos.length === q.opciones.length) comprobar();
+    });
+    f.appendChild(b);
+    return b;
+  });
+  const borrar = document.createElement("button");
+  borrar.className = "btn-suave";
+  borrar.textContent = esPregunta(q) ? "↺ Empezar de nuevo" : "↺ Start again";
+  borrar.style.marginTop = "12px";
+  borrar.addEventListener("click", () => {
+    if (respondida) return;
+    elegidos.length = 0;
+    botones.forEach((b) => { b.classList.remove("elegido"); b.querySelector(".num").classList.add("oculto"); });
+  });
+  cont.append(f, borrar);
+
+  function comprobar() {
+    borrar.style.display = "none";
+    const bien = elegidos.every((idx, pos) => idx === pos);
+    botones.forEach((b, i) => {
+      b.disabled = true;
+      b.classList.remove("elegido");
+      b.classList.add(elegidos.indexOf(orden[i]) === orden[i] ? "bien" : "mal");
+    });
+    terminar(bien, q, esPregunta(q) ? "otro orden" : elegidos.map((i) => q.opciones[i].en).join(" → "));
+  }
+}
+
+// Verde: la correcta. Rojo: la elegida si no lo era.
+function marcar(botones, elegidas, correctas) {
+  botones.forEach((b, i) => {
+    b.disabled = true;
+    b.classList.remove("elegido");
+    if (correctas.includes(i)) b.classList.add("bien");
+    else if (elegidas.includes(i)) b.classList.add("mal");
+  });
+}
+
+const FELICITACIONES = ["Well done! 🎉", "Great! ⭐", "Correct! 👏", "Amazing! 🌻", "Brilliant! 🌟", "You're a scientist! 🔬"];
+const FELICITACIONES_ES = ["¡Muy bien! 🎉", "¡Genial! ⭐", "¡Correcto! 👏", "¡Eso es! 🌱", "¡Fenomenal! 🌟", "¡Bravo! 🌻"];
+const azar = (lista) => lista[Math.floor(Math.random() * lista.length)];
+
+function terminar(bien, q, elegida) {
+  respondida = true;
+  const esp = esPregunta(q);
+  const fb = $("feedback");
+  const explicacion = `<span class="porque">${q.porque}</span>${linea(q.porqueEs)}`;
+  if (bien) {
+    aciertos++;
+    $("aciertos").textContent = `✔ ${aciertos}`;
+    fb.className = "feedback bien";
+    const titular = azar(esp ? FELICITACIONES_ES : FELICITACIONES);
+    if (q.pausa) {
+      fb.innerHTML = `<span class="titular">${titular}</span>${explicacion}`;
+      $("siguiente").style.display = "block";
+    } else {
+      fb.innerHTML = `<span class="titular">${titular}</span>`;
+      temporizador = setTimeout(siguiente, 1300);
+    }
+  } else {
+    fallos.push({ q, elegida });
+    fb.className = "feedback mal";
+    if (q.tipo === "ordenar" && esp) fb.innerHTML = `<span class="titular">¡Casi! Este es el orden correcto:</span>${q.porque}`;
+    else if (esp) fb.innerHTML = `<span class="titular">¡Casi! La respuesta es: ${q.correctaTexto}</span>${explicacion}`;
+    else fb.innerHTML = `<span class="titular">Almost! The answer is: ${q.correctaTexto}</span>` + linea("¡Casi! Mira la respuesta correcta.") + explicacion;
+    $("siguiente").style.display = "block";
+  }
+  // Vocabulario: se oye la palabra en inglés al corregir y se puede repetir
+  if (q.voz && hayVoz) {
+    if (!bien || q.pausa) fb.insertAdjacentHTML("beforeend", botonVoz(q.voz));
+    conectarVoz(fb);
+    decir(q.voz);
+  }
+}
+
+function siguiente() {
+  clearTimeout(temporizador);
+  actual++;
+  if (actual < preguntas.length) pintarPregunta();
+  else pintarFinal();
+}
+
+function pintarFinal() {
+  const total = preguntas.length;
+  const porcentaje = aciertos / total;
+  const estrellas = porcentaje >= 0.9 ? 3 : porcentaje >= 0.7 ? 2 : porcentaje >= 0.5 ? 1 : 0;
+  $("txt-terminado").innerHTML = enEspanolTema() ? "¡Terminado! 🎉" : "Finished! 🎉";
+  $("txt-repasar").innerHTML = T("Let's review", "Para repasar");
+  $("otra-vez").textContent = enEspanolTema() ? "Jugar otra vez 🔄" : "Play again 🔄";
+  $("cambiar").textContent = enEspanolTema() ? "Cambiar opciones" : "Change options";
+  $("al-menu").textContent = enEspanolTema() ? "Volver al menú" : "Back to menu";
+  $("estrellas").textContent = "⭐".repeat(estrellas) + "☆".repeat(3 - estrellas);
+  $("nota").textContent = `${aciertos} / ${total}`;
+  const mensajes = [
+    ["Keep practising, you can do it!", "¡Sigue practicando, que tú puedes!"],
+    ["Good job! Review your mistakes and try again.", "¡Vas bien! Repasa los fallos y vuelve a intentarlo."],
+    ["Very good!", "¡Muy bien hecho!"],
+    ["Perfect! You're a plant expert! 🏆", "¡Perfecto! ¡Eres experta en plantas! 🏆"]
+  ][aciertos === total ? 3 : estrellas];
+  $("mensaje").innerHTML = T(mensajes[0], mensajes[1]);
+
+  // Código de premio para Mi mundo: tamaño 0, 1 o 2 según sean 10, 15 o 20 preguntas
+  const premio = $("premio");
+  premio.innerHTML = "";
+  if (window.PREMIOS) {
+    const codigo = PREMIOS.crearCodigo({ tarea: 3, nivel: estrellas, tam: Math.max(0, [10, 15, 20].indexOf(total)) });
+    premio.appendChild(PREMIOS.tarjeta(codigo));
+  }
+
+  const lista = $("lista-fallos");
+  lista.innerHTML = "";
+  $("tarjeta-fallos").classList.toggle("oculto", fallos.length === 0);
+  for (const { q, elegida } of fallos) {
+    const li = document.createElement("li");
+    const esp = esPregunta(q);
+    const correcta = q.tipo === "ordenar" && esp ? q.porque : `<b>${q.correctaTexto}</b>`;
+    li.innerHTML = `<div>${q.resumen}</div><div>${esp ? "Elegiste" : "You chose"} <s>${elegida}</s> → ${correcta}</div>`;
+    lista.appendChild(li);
+  }
+  $("progreso").style.width = "100%";
+  mostrar("pantalla-final");
+}
+
+function pintarGlosario() {
+  const cont = $("glosario");
+  for (const [titulo, palabras] of GLOSARIO) {
+    const t = document.createElement("div");
+    t.className = "tarjeta";
+    t.innerHTML = `<h2>${titulo}</h2><table class="glosario">` +
+      palabras.map(([en, es]) => `<tr><td>${en}</td><td>${es}</td></tr>`).join("") + "</table>";
+    cont.appendChild(t);
+  }
+}
+
+function alMenu() {
+  clearTimeout(temporizador);
+  mostrar("pantalla-menu");
+}
+
+// ---------- Arranque ----------
+let ayudaGuardada = false;
+try { ayudaGuardada = localStorage.getItem("science-notebook-ayuda") === "1"; } catch (e) {}
+ponerAyuda(ayudaGuardada);
+pintarMenu();
+pintarGlosario();
+$("ayuda").addEventListener("click", () => ponerAyuda(!document.body.classList.contains("ayuda")));
+$("volver-menu").addEventListener("click", alMenu);
+$("glosario-volver").addEventListener("click", alMenu);
+$("empezar").addEventListener("click", empezar);
+$("siguiente").addEventListener("click", siguiente);
+$("salir").addEventListener("click", alMenu);
+$("otra-vez").addEventListener("click", empezar);
+$("cambiar").addEventListener("click", () => abrirTema(tema));
+$("al-menu").addEventListener("click", alMenu);
+</script>
+</body>
+</html>
