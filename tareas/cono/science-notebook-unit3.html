@@ -304,9 +304,9 @@ const PARTES = [
   ["Which part absorbs sunlight and carbon dioxide?", "¿Qué parte absorbe la luz del sol y el dióxido de carbono?",
     [["the leaves", "las hojas"], ["the roots", "las raíces"], ["the stem", "el tallo"]],
     "The leaves absorb sunlight and carbon dioxide.", "Las hojas absorben la luz del sol y el dióxido de carbono."],
-  ["The leaves release ___.", "Las hojas expulsan ___.",
+  ["The leaves release ___.", "Las hojas liberan ___.",
     [["oxygen", "oxígeno"], ["water", "agua"], ["seeds", "semillas"]],
-    "The leaves release oxygen. We need oxygen to breathe!", "Las hojas expulsan oxígeno. ¡Lo necesitamos para respirar!"],
+    "The leaves release oxygen. We need oxygen to breathe!", "Las hojas liberan oxígeno. ¡Lo necesitamos para respirar!"],
   ["Which parts contain the reproductive organs?", "¿Qué partes tienen los órganos reproductores?",
     [["the flowers and the fruit", "las flores y el fruto"], ["the roots and the stem", "las raíces y el tallo"], ["the leaves", "las hojas"]],
     "The flowers and the fruit contain the reproductive organs.", "Las flores y el fruto tienen los órganos reproductores."],
@@ -389,8 +389,8 @@ const THINK_CARACT = [
     [["Grass has a flexible stem", "La hierba tiene el tallo flexible"], ["Grass has no roots", "La hierba no tiene raíces"], ["Trees are made of stone", "Los árboles son de piedra"]],
     "The stem of grass is soft and flexible. A trunk is hard wood.", "El tallo de la hierba es blando y flexible. El tronco es de madera dura."],
   ["Why are plants important for us?", "¿Por qué las plantas son importantes para nosotros?",
-    [["They release the oxygen we breathe", "Expulsan el oxígeno que respiramos"], ["They make noise", "Hacen ruido"], ["They can walk", "Pueden andar"]],
-    "Leaves release oxygen, and people and animals need it to breathe.", "Las hojas expulsan oxígeno, y las personas y los animales lo necesitan para respirar."],
+    [["They release the oxygen we breathe", "Liberan el oxígeno que respiramos"], ["They make noise", "Hacen ruido"], ["They can walk", "Pueden andar"]],
+    "Leaves release oxygen, and people and animals need it to breathe.", "Las hojas liberan oxígeno, y las personas y los animales lo necesitan para respirar."],
   ["Why do plants need roots?", "¿Para qué necesitan raíces las plantas?",
     [["To take in water and stay in the ground", "Para tomar agua y quedarse sujetas al suelo"], ["To see", "Para ver"], ["To make flowers", "Para hacer flores"]],
     "Roots absorb water and nutrients and hold the plant in the ground.", "Las raíces absorben el agua y los nutrientes y sujetan la planta."],
@@ -429,7 +429,7 @@ const SUSTANCIAS = seresEnEspanol([
   ["🪨", "sales minerales", "toma", "La raíz toma las sales minerales del suelo."],
   ["☀️", "luz del sol", "toma", "Las hojas captan la luz del sol."],
   ["💨", "dióxido de carbono", "toma", "Las hojas toman el dióxido de carbono del aire."],
-  ["🫧", "oxígeno", "produce", "En la fotosíntesis, las hojas expulsan oxígeno."],
+  ["🫧", "oxígeno", "produce", "En la fotosíntesis, las hojas liberan oxígeno."],
   ["🍯", "savia elaborada", "produce", "Las hojas fabrican la savia elaborada: el alimento de la planta."]
 ]);
 
@@ -446,22 +446,70 @@ const FOTOSINTESIS = enEspanol([
     "La savia bruta se convierte en savia elaborada, el alimento de la planta."],
   ["La savia elaborada es ___ de la planta.", ["el alimento", "la semilla", "la raíz"],
     "La savia elaborada lleva el alimento a toda la planta."],
-  ["En la fotosíntesis, las hojas expulsan ___.", ["oxígeno", "savia bruta", "sales minerales"],
-    "Las plantas expulsan el oxígeno que respiramos las personas y los animales."],
+  ["En la fotosíntesis, las hojas liberan ___.", ["oxígeno", "savia bruta", "sales minerales"],
+    "Las plantas liberan el oxígeno que respiramos las personas y los animales."],
   ["Las plantas fabrican su propio alimento. ¿Cómo se llama este proceso?", ["fotosíntesis", "polinización", "germinación"],
     "La fotosíntesis ocurre en las hojas y necesita la luz del sol."],
   ["¿Para qué necesitan las hojas la luz del sol?", ["Para fabricar el alimento", "Para dormir", "Para calentar la raíz"],
     "Sin luz no hay fotosíntesis, y sin fotosíntesis la planta no tiene alimento."],
   ["¿Qué papel tiene el tallo en la fotosíntesis?", ["Lleva la savia bruta a las hojas", "Fabrica el oxígeno", "Atrapa la luz del sol"],
-    "El tallo transporta la savia bruta desde la raíz hasta las hojas."]
+    "El tallo transporta la savia bruta desde la raíz hasta las hojas. Después reparte la savia elaborada por toda la planta."],
+  ["A diferencia de otros seres vivos, las plantas no necesitan comer porque…", ["fabrican su propio alimento", "no necesitan alimento", "comen tierra"],
+    "Las plantas fabrican su propio alimento en las hojas."],
+  ["En las hojas, la savia bruta se transforma en alimento gracias a la luz del sol y a sustancias que la planta toma del ___.", ["aire", "fruto", "polen"],
+    "Con la luz del sol y sustancias que toma del aire, la planta transforma la savia bruta en savia elaborada."],
+  ["La savia elaborada se transporta al resto de la planta a través del ___.", ["tallo", "pétalo", "fruto"],
+    "El tallo lleva la savia elaborada, o alimento, al resto de la planta para que pueda realizar sus funciones vitales."],
+  ["¿Para qué se reparte la savia elaborada por toda la planta?", ["Para que pueda realizar sus funciones vitales", "Para que se le caigan las hojas", "Para fabricar agua"],
+    "La savia elaborada es el alimento: con él la planta realiza sus funciones vitales."],
+  ["Las hojas son fundamentales para…", ["elaborar el alimento de la planta", "sujetar la planta al suelo", "fabricar el polen"],
+    "En las hojas se hace la fotosíntesis, que fabrica el alimento de la planta."]
 ]);
 
 // Ordenar: [título, [pasos en orden]]
 const CAMINOS = [
+  ["La nutrición de las plantas", [
+    "Las plantas absorben agua y sales minerales del suelo a través de la raíz: es la savia bruta.",
+    "La savia bruta se transporta a través del tallo hasta las hojas.",
+    "En las hojas, con la luz del sol y sustancias del aire, la savia bruta se transforma en savia elaborada.",
+    "La savia elaborada se transporta por el tallo al resto de la planta."]],
   ["El camino del agua", ["El agua y las sales minerales entran por la raíz.", "Juntas forman la savia bruta.", "La savia bruta sube por el tallo.", "La savia bruta llega a las hojas."]],
-  ["La fotosíntesis", ["La raíz absorbe agua y sales minerales.", "La savia bruta sube por el tallo hasta las hojas.", "Las hojas captan la luz del sol y el dióxido de carbono.", "Se forma la savia elaborada y las hojas expulsan oxígeno."]],
-  ["El alimento de la planta", ["Las hojas fabrican la savia elaborada.", "La savia elaborada se reparte por toda la planta.", "La planta tiene alimento y crece."]]
+  ["La fotosíntesis", ["La raíz absorbe agua y sales minerales.", "La savia bruta sube por el tallo hasta las hojas.", "Las hojas captan la luz del sol y el dióxido de carbono.", "Se forma la savia elaborada y las hojas liberan oxígeno."]],
+  ["El alimento de la planta", ["Las hojas fabrican la savia elaborada.", "La savia elaborada viaja por el tallo.", "Llega al resto de la planta.", "La planta puede realizar sus funciones vitales."]]
 ];
+
+// Tipos de hojas (ficha de clase): [nombre, cómo es, "forma" o "borde"]
+const TIPOS_HOJA = [
+  ["redondeada", "Tiene forma de círculo: es casi redonda.", "forma"],
+  ["ovalada", "Tiene forma de huevo: es un óvalo.", "forma"],
+  ["acorazonada", "Tiene forma de corazón.", "forma"],
+  ["lineal", "Es larga y estrecha, como una línea.", "forma"],
+  ["aguja", "Es muy fina y pincha, como la del pino.", "forma"],
+  ["lanceolada", "Es como la punta de una lanza: más ancha por el medio y acaba en punta.", "forma"],
+  ["triangular", "Tiene forma de triángulo.", "forma"],
+  ["palmeada", "Parece una mano abierta: varias partes salen del mismo punto.", "forma"],
+  ["lisa", "Su borde es liso: no tiene picos ni entrantes.", "borde"],
+  ["dentada", "Su borde tiene picos pequeños, como dientes.", "borde"],
+  ["lobulada", "Su borde tiene entrantes redondeados, como bultitos.", "borde"]
+];
+// Dos sentidos: de la descripción al nombre y del nombre a la descripción.
+// Los distractores son del mismo grupo (forma con forma, borde con borde).
+function deTipoHoja(h, alReves) {
+  const [nombre, como, grupo] = h;
+  const otras = barajar(TIPOS_HOJA.filter((x) => x !== h && x[2] === grupo)).slice(0, 2);
+  const lado = alReves ? 1 : 0;
+  const opciones = barajar([h, ...otras]).map((x) => ({ en: x[lado], es: "" }));
+  const correcta = h[lado];
+  const enunciado = alReves
+    ? `<div class="emoji">🍃</div><p class="frase">¿Cómo es una hoja <b>${nombre}</b>?</p>`
+    : `<div class="emoji">🍃</div><p class="frase">${como}</p><p class="centro">¿Cómo se llama esta hoja?</p>`;
+  return {
+    tipo: "una", prueba: "tiposhoja", clave: `tiposhoja|${nombre}|${alReves ? "como" : "nombre"}`, grupo: nombre,
+    enunciado, opciones, correctas: [opciones.findIndex((o) => o.en === correcta)],
+    porque: `Hoja ${nombre}: ${como.charAt(0).toLowerCase() + como.slice(1)}`, porqueEs: "",
+    resumen: alReves ? `¿Cómo es una hoja ${nombre}?` : como, correctaTexto: correcta
+  };
+}
 
 const PIENSA_NUTRICION = enEspanol([
   ["Dejamos una planta varios días dentro de un armario oscuro. ¿Qué le pasará?", ["Se pondrá amarilla y débil", "Crecerá más rápido", "No le pasará nada"],
@@ -472,22 +520,34 @@ const PIENSA_NUTRICION = enEspanol([
     "Las plantas necesitan luz para fabricar su alimento."],
   ["Las plantas no comen como los animales. ¿Cómo consiguen su alimento?", ["Lo fabrican en sus hojas", "Comen tierra", "Se lo dan las personas"],
     "Con agua, sales minerales, dióxido de carbono y luz, las hojas fabrican su alimento."],
-  ["¿Por qué decimos que las plantas nos ayudan a respirar?", ["Porque expulsan oxígeno", "Porque dan sombra", "Porque huelen bien"],
-    "En la fotosíntesis, las hojas expulsan el oxígeno que necesitamos."],
+  ["¿Por qué decimos que las plantas nos ayudan a respirar?", ["Porque liberan oxígeno", "Porque dan sombra", "Porque huelen bien"],
+    "En la fotosíntesis, las hojas liberan el oxígeno que necesitamos."],
   ["Cortamos una flor y no la ponemos en agua. ¿Qué pasa?", ["Se seca, porque ya no le llega agua", "Crece más", "Le salen raíces nuevas"],
     "Sin raíz ni agua, el tallo ya no puede llevar agua a la flor y se marchita."],
   ["¿Por qué muchas hojas son anchas y planas?", ["Para captar mucha luz del sol", "Para que no se las coman", "Para pesar menos"],
     "Cuanta más luz captan las hojas, más alimento puede fabricar la planta."],
   ["¿Qué necesita una planta para hacer la fotosíntesis?", ["Agua, sales minerales, luz y dióxido de carbono", "Solo agua", "Oxígeno y oscuridad"],
-    "Con todo eso, las hojas fabrican la savia elaborada y expulsan oxígeno."]
+    "Con todo eso, las hojas fabrican la savia elaborada y liberan oxígeno."]
 ]);
 
 // ---------- 3.3 Reproducción (español) ----------
 const FLOR = enEspanol([
-  ["¿Cuál es la parte femenina de la flor?", ["el pistilo", "el estambre", "el pétalo"],
-    "El pistilo es la parte femenina. Tiene estigma, estilo y ovario."],
-  ["¿Cuál es la parte masculina de la flor?", ["el estambre", "el pistilo", "el sépalo"],
-    "El estambre es la parte masculina. Tiene antera y filamento."],
+  ["¿Cuál es el órgano reproductor femenino de la flor?", ["el pistilo", "el estambre", "el pétalo"],
+    "El pistilo es el órgano reproductor femenino. En él están los óvulos. Tiene estigma, estilo y ovario."],
+  ["¿Cuáles son los órganos reproductores masculinos de la flor?", ["los estambres", "el pistilo", "los sépalos"],
+    "Los estambres son los órganos reproductores masculinos. En ellos está el polen. Cada estambre tiene antera y filamento."],
+  ["En el pistilo están los ___.", ["óvulos", "pétalos", "sépalos"],
+    "El pistilo es el órgano reproductor femenino: en él están los óvulos."],
+  ["En los estambres está el ___.", ["polen", "óvulo", "fruto"],
+    "Los estambres son los órganos reproductores masculinos: en ellos está el polen."],
+  ["¿Cómo se llama el conjunto de hojitas verdes que sujetan la flor?", ["el cáliz", "la corola", "el pistilo"],
+    "El cáliz es el conjunto de hojitas verdes que sujetan la flor."],
+  ["Cada hojita verde del cáliz se llama ___.", ["sépalo", "pétalo", "estambre"],
+    "El cáliz está formado por sépalos."],
+  ["¿Cómo se llama el conjunto de hojas de colores de la flor?", ["la corola", "el cáliz", "el estambre"],
+    "La corola es el conjunto de hojas de colores que atraen a los insectos."],
+  ["Cada hoja de color de la corola se llama ___.", ["pétalo", "sépalo", "óvulo"],
+    "La corola está formada por pétalos."],
   ["El pistilo está formado por el estigma, el estilo y el ___.", ["ovario", "filamento", "sépalo"],
     "Pistilo = estigma + estilo + ovario."],
   ["El estambre está formado por la antera y el ___.", ["filamento", "estilo", "ovario"],
@@ -503,9 +563,9 @@ const FLOR = enEspanol([
   ["¿En qué parte de la flor se forma la semilla?", ["en el ovario", "en el pétalo", "en la antera"],
     "En el ovario se forma la semilla."],
   ["¿Para qué sirven los pétalos de colores?", ["Para atraer a los insectos", "Para fabricar polen", "Para absorber agua"],
-    "Los pétalos atraen a los polinizadores, como las abejas y las mariposas."],
-  ["¿Qué partes protegen la flor cuando todavía está cerrada?", ["los sépalos", "los estambres", "las raíces"],
-    "Los sépalos son lo primero que se forma y protegen el resto de la flor."]
+    "Los pétalos forman la corola, que atrae a los insectos, como las abejas y las mariposas."],
+  ["¿Para qué sirven los sépalos?", ["Para sujetar y proteger la flor", "Para fabricar el polen", "Para atraer a los insectos"],
+    "Los sépalos forman el cáliz: sujetan la flor. Son lo primero que se forma y protegen el resto de la flor."]
 ]);
 
 const PROCESO = enEspanol([
@@ -515,17 +575,35 @@ const PROCESO = enEspanol([
     "Las abejas, las mariposas, otros insectos y el viento llevan el polen."],
   ["El polen llega al ovario y se forma una semilla. ¿Cómo se llama?", ["fecundación", "polinización", "germinación"],
     "Fecundación: el polen llega al ovario y se forma la semilla."],
-  ["Después de la fecundación, en muchas plantas la flor se convierte en ___.", ["fruto", "raíz", "hoja"],
-    "La flor se transforma en un fruto con las semillas dentro."],
+  ["El polen de una flor llega hasta otra flor y entra en el ___.", ["pistilo", "pétalo", "sépalo"],
+    "El polen entra en el pistilo, el órgano reproductor femenino."],
+  ["La flor pierde sus hojas de colores y el pistilo se convierte en ___.", ["fruto", "raíz", "hoja"],
+    "El pistilo se convierte en el fruto, con las semillas dentro."],
   ["Dentro del fruto están las ___.", ["semillas", "raíces", "antenas"],
     "El fruto protege las semillas."],
+  ["Las semillas caen al suelo. ¿Qué puede pasar?", ["De cada semilla puede nacer una planta nueva", "Se convierten en polen", "Se convierten en flores"],
+    "De cada semilla puede nacer una nueva planta."],
   ["Cuando una semilla empieza a crecer y sale una plantita, se llama ___.", ["germinación", "polinización", "fecundación"],
     "Germinación: la semilla empieza a crecer."],
   ["¿Todas las plantas tienen flores?", ["No: algunas, como los helechos y los musgos, no tienen", "Sí, todas", "Solo los árboles"],
-    "Los helechos y los musgos se reproducen sin flores ni semillas."],
-  ["¿Qué pasaría si una flor no tuviera estambres?", ["No fabricaría polen", "No tendría color", "No tendría raíz"],
-    "El polen se fabrica en la antera, que forma parte del estambre."]
+    "Los musgos y los helechos no tienen flores: se reproducen mediante esporas."],
+  ["Los musgos y los helechos se reproducen mediante ___.", ["esporas", "flores", "frutos"],
+    "Los musgos y los helechos no tienen flores y se reproducen mediante esporas."],
+  ["Gracias a la reproducción, las especies de plantas…", ["se mantienen durante años y años", "desaparecen", "dejan de crecer"],
+    "Las plantas se reproducen y, gracias a eso, las especies se mantienen durante años y años."],
+  ["¿Es igual la reproducción en todas las plantas?", ["No: las plantas con flores se reproducen distinto que las que no tienen", "Sí, todas se reproducen igual", "Solo se reproducen los árboles"],
+    "La reproducción no es igual en todas las plantas: las que tienen flores y las que no se reproducen de forma distinta."],
+  ["¿Qué pasaría si una flor no tuviera estambres?", ["No tendría polen", "No tendría color", "No tendría raíz"],
+    "El polen está en los estambres: se fabrica en la antera."]
 ]);
+
+// Ordenar (ficha de clase): el ciclo de una planta con flores
+const CICLO_FLOR = [
+  ["De la flor a la planta nueva", ["El polen de una flor llega hasta otra flor.", "El polen entra en el pistilo.", "La flor pierde sus hojas de colores y el pistilo se convierte en fruto.",
+    "Dentro del fruto están las semillas.", "Las semillas caen al suelo.", "De cada semilla puede nacer una nueva planta."]],
+  ["Del polen al fruto", ["El polen de una flor llega hasta otra flor.", "El polen entra en el pistilo.", "El pistilo se convierte en fruto.", "Dentro del fruto están las semillas."]],
+  ["Del fruto a la planta nueva", ["El pistilo se convierte en fruto.", "Dentro del fruto están las semillas.", "Las semillas caen al suelo.", "De cada semilla puede nacer una nueva planta."]]
+];
 
 const VIAJES = { viento: ["El viento 🌬️", ""], animales: ["Los animales 🐿️", ""], agua: ["El agua 🌊", ""] };
 const SEMILLAS = seresEnEspanol([
@@ -554,7 +632,11 @@ const PIENSA_REPRO = enEspanol([
   ["¿Por qué es bueno que las semillas viajen lejos de su planta?", ["Así tienen sitio, luz y agua para crecer", "Porque la planta no las quiere", "Para que se pierdan"],
     "Si todas cayeran debajo de la planta, no tendrían sitio ni luz."],
   ["Al abrir una manzana encuentras unas pepitas. ¿Qué son?", ["Las semillas", "Las raíces", "El polen"],
-    "Si plantas una pepita, puede crecer un manzano nuevo."]
+    "Si plantas una pepita, puede crecer un manzano nuevo."],
+  ["Un helecho no tiene flores. ¿Cómo se reproduce?", ["Mediante esporas", "Con semillas que caen de sus frutos", "No se puede reproducir"],
+    "Los musgos y los helechos no tienen flores, así que no tienen frutos ni semillas: se reproducen mediante esporas."],
+  ["Una flor tiene una corola de colores muy vivos. ¿Para qué le sirve?", ["Para atraer a los insectos", "Para sujetar la flor", "Para guardar los óvulos"],
+    "La corola atrae a los insectos, que llevan el polen de una flor a otra."]
 ]);
 
 // ---------- 3.4 Cómo se relacionan las plantas (español) ----------
@@ -694,7 +776,7 @@ const GLOSARIO = [
     ["plant", "planta"], ["living things", "seres vivos"], ["roots", "raíces"], ["stem", "tallo"], ["leaf / leaves", "hoja / hojas"],
     ["flower", "flor"], ["fruit", "fruto"], ["seed", "semilla"], ["water", "agua"], ["nutrients", "nutrientes"],
     ["sunlight", "luz del sol"], ["carbon dioxide", "dióxido de carbono"], ["oxygen", "oxígeno"], ["to absorb", "absorber"],
-    ["to release", "expulsar, soltar"], ["to hold", "sujetar"], ["ground", "suelo"], ["trunk", "tronco"], ["tree", "árbol"],
+    ["to release", "liberar, soltar"], ["to hold", "sujetar"], ["ground", "suelo"], ["trunk", "tronco"], ["tree", "árbol"],
     ["bush", "arbusto"], ["grass", "hierba"], ["flexible", "flexible"], ["deciduous", "de hoja caduca"], ["evergreen", "de hoja perenne"], ["autumn", "otoño"]]],
   ["3.2 Nutrición · Plant nutrition", [
     ["nutrition", "nutrición"], ["raw sap", "savia bruta"], ["elaborated sap", "savia elaborada"], ["mineral salts", "sales minerales"],
@@ -702,7 +784,8 @@ const GLOSARIO = [
   ["3.3 Reproducción · Plant reproduction", [
     ["reproduction", "reproducción"], ["pistil", "pistilo"], ["stigma", "estigma"], ["style", "estilo"], ["ovary", "ovario"],
     ["stamen", "estambre"], ["anther", "antera"], ["filament", "filamento"], ["pollen", "polen"], ["petal", "pétalo"],
-    ["sepal", "sépalo"], ["pollinators", "polinizadores"], ["to attract", "atraer"], ["to protect", "proteger"], ["wind", "viento"]]],
+    ["sepal", "sépalo"], ["calyx", "cáliz"], ["corolla", "corola"], ["ovules", "óvulos"], ["spores", "esporas"], ["moss / fern", "musgo / helecho"],
+    ["pollinators", "polinizadores"], ["to attract", "atraer"], ["to protect", "proteger"], ["wind", "viento"]]],
   ["3.4 Cómo se relacionan · How plants interact", [
     ["to move", "moverse"], ["light", "luz"], ["to adapt", "adaptarse"], ["thorns", "espinas"], ["to defend", "defenderse"],
     ["desert", "desierto"], ["rainforest", "selva"]]],
@@ -718,7 +801,7 @@ const VOCAB = [
   ["stem", "tallo", "", "3.1"], ["leaves", "hojas", "🍃", "3.1"], ["flowers", "flores", "🌸", "3.1"], ["fruit", "fruto", "🍅", "3.1"],
   ["water", "agua", "💧", "3.1"], ["nutrients", "nutrientes", "", "3.1"], ["sunlight", "luz del sol", "☀️", "3.1"],
   ["carbon dioxide", "dióxido de carbono", "", "3.1"], ["oxygen", "oxígeno", "", "3.1"],
-  ["to absorb", "absorber", "", "3.1"], ["to release", "expulsar, soltar", "", "3.1"], ["to hold", "sujetar", "", "3.1"],
+  ["to absorb", "absorber", "", "3.1"], ["to release", "liberar, soltar", "", "3.1"], ["to hold", "sujetar", "", "3.1"],
   ["ground", "suelo", "", "3.1"], ["trunk", "tronco", "", "3.1"], ["trees", "árboles", "🌳", "3.1"], ["bushes", "arbustos", "", "3.1"],
   ["grass", "hierba", "☘️", "3.1"], ["flexible", "flexible", "", "3.1"], ["deciduous", "de hoja caduca", "", "3.1"],
   ["evergreen", "de hoja perenne", "🌲", "3.1"], ["autumn", "otoño", "🍂", "3.1"],
@@ -953,14 +1036,20 @@ const PRUEBAS = {
   camino: { punto: "3.2", titulo: "Ordena los pasos", ...ES_ELIGE,
     consigna: "Toca las frases en el orden en que pasan.",
     generar: () => CAMINOS.map((c) => deCamino("camino", c)) },
+  tiposhoja: { punto: "3.2", titulo: "Tipos de hojas", ...ES_ELIGE,
+    consigna: "Lee y elige el tipo de hoja.",
+    generar: () => TIPOS_HOJA.flatMap((h) => [deTipoHoja(h, false), deTipoHoja(h, true)]) },
   pensar2: { punto: "3.2", ...ES_PIENSA,
     generar: () => PIENSA_NUTRICION.map((h, n) => deHecho("pensar2", h, n)) },
 
   // 3.3
   flor: { punto: "3.3", titulo: "Las partes de la flor", ...ES_ELIGE,
     generar: () => FLOR.map((h, n) => deHecho("flor", h, n)) },
-  proceso: { punto: "3.3", titulo: "Polinización, fecundación y semillas", ...ES_ELIGE,
+  proceso: { punto: "3.3", titulo: "De la flor a la semilla", ...ES_ELIGE,
     generar: () => PROCESO.map((h, n) => deHecho("proceso", h, n)) },
+  ciclo3: { punto: "3.3", titulo: "Ordena los pasos", ...ES_ELIGE,
+    consigna: "Toca las frases en el orden en que pasan.",
+    generar: () => CICLO_FLOR.map((c) => deCamino("ciclo3", c)) },
   semillas: { punto: "3.3", titulo: "Semillas viajeras", ...ES_ELIGE,
     consigna: "¿Quién lleva estas semillas lejos de su planta?",
     generar: () => SEMILLAS.map((a) => deSer("semillas", a, ["viento", "animales", "agua"], VIAJES)) },
@@ -994,9 +1083,9 @@ const TEMAS = [
   { id: "caract", emoji: "🌱", titulo: "3.1 Characteristics of plants", tituloEs: "Características de las plantas",
     desc: "Parts of a plant · Trees, bushes and grass · Leaves", pruebas: ["partes", "tipos", "hojas", "pensar1"] },
   { id: "nutricion", emoji: "☀️", idioma: "es", titulo: "3.2 Nutrición de las plantas",
-    desc: "Raíz, tallo y hojas · La fotosíntesis", pruebas: ["funciones", "tomaproduce", "fotosintesis", "camino", "pensar2"] },
+    desc: "Raíz, tallo y hojas · La fotosíntesis · Tipos de hojas", pruebas: ["funciones", "tomaproduce", "fotosintesis", "camino", "tiposhoja", "pensar2"] },
   { id: "repro", emoji: "🌸", idioma: "es", titulo: "3.3 Reproducción de las plantas",
-    desc: "Partes de la flor · Polinización · Semillas viajeras", pruebas: ["flor", "proceso", "semillas", "pensar3"] },
+    desc: "Partes de la flor · Del polen al fruto · Esporas · Semillas viajeras", pruebas: ["flor", "proceso", "ciclo3", "semillas", "pensar3"] },
   { id: "relacion", emoji: "🌵", idioma: "es", titulo: "3.4 Cómo se relacionan las plantas",
     desc: "Se mueven, se defienden y se adaptan", pruebas: ["relacion", "adaptaciones", "pensar4"] },
   { id: "ciclo", emoji: "🔄", titulo: "3.5 Plant life cycles", tituloEs: "El ciclo de vida de las plantas", ancho: true,
